@@ -250,6 +250,39 @@
 
         title:
           'My Page'
+      },
+
+      /* フィジカル記録（GASに送らず、このリポジトリの physical.html へ移る） */
+      physical: {
+        localPage:
+          './physical.html?view=home',
+
+        title:
+          'フィジカル記録'
+      },
+
+      physicalinput: {
+        localPage:
+          './physical.html?view=input',
+
+        title:
+          'フィジカル記録'
+      },
+
+      physicalbody: {
+        localPage:
+          './physical.html?view=body',
+
+        title:
+          '身長・成長'
+      },
+
+      physicaldob: {
+        localPage:
+          './physical.html?view=dob',
+
+        title:
+          '生年月日の設定'
       }
     };
 
@@ -444,6 +477,32 @@
     }
 
 
+    /* フィジカル記録など、このリポジトリ内のページへ移る。
+       IDトークンはURLに載せず、同じ端末の sessionStorage で渡す */
+    function openLocalPage(
+      route,
+      idToken
+    ) {
+      try {
+        sessionStorage.setItem(
+          'phys_idtoken',
+          idToken
+        );
+      } catch (error) {
+      }
+
+      setStatus(
+        route.title +
+        'を開いています…',
+        false
+      );
+
+      window.location.replace(
+        route.localPage
+      );
+    }
+
+
     function submitAuthFailure(
       mode,
       stage,
@@ -582,6 +641,20 @@
           throw new Error(
             'LINE ID Tokenを取得できませんでした'
           );
+        }
+
+        if (
+          route.localPage
+        ) {
+          authStage =
+            'local_page_redirect';
+
+          openLocalPage(
+            route,
+            idToken
+          );
+
+          return;
         }
 
         authStage =
