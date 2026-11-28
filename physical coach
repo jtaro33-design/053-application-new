@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3d2b">
+<meta name="robots" content="noindex">
+<title>053 フィジカル（コーチ）</title>
+<style>
+:root{--green:#1f3d2b;--green2:#2d5a3f;--gold:#c9a96a;--beige:#f3e7c9;--bg:#f6f3ec;--ink:#1d241f;--sub:#66706a;--line:#e3ddd0;--bad:#b4442f;--ok:#2f8a55}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;line-height:1.5}
+header{position:sticky;top:0;z-index:10;background:var(--green);color:var(--beige);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header b{font-size:15px;letter-spacing:.04em}header b span{color:var(--gold)}
+header .sp{flex:1}
+main{padding:12px;max-width:760px;margin:0 auto 40px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:10px;padding:10px 4px;font-size:14px;font-weight:700}
+.tabs button.on{background:var(--green);color:var(--beige)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--green)}
+.muted{color:var(--sub);font-size:12.5px}
+input,select{font-size:16px;font-family:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:700;background:var(--green);color:var(--beige)}
+.btn.sub{background:#fff;color:var(--green);border:1px solid var(--green)}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5}
+.bar{position:sticky;top:52px;z-index:5;background:#fffaf0;border:1px solid var(--gold);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.bar .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--sub);font-weight:600;font-size:11.5px}
+td.v{font-weight:800;white-space:nowrap}
+tr.sel{background:#eef4ef}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.daterow td{background:#f3efe4;font-weight:700;color:var(--green2);font-size:12.5px}
+.warn{color:var(--bad);background:#fbece8;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.okmsg{color:var(--ok);background:#e9f5ee;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:.95}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{text-align:center;color:var(--sub);padding:24px}
+.pl input,.pl select{padding:6px 7px;font-size:14px}
+.tag{font-size:11px;border:1px solid currentColor;border-radius:999px;padding:1px 7px;color:var(--sub);white-space:nowrap}
+</style>
+</head>
+<body>
+<header><b>053 <span>PHYSICAL</span> コーチ</b><div class="sp"></div><button class="btn sm sub" id="logout" style="display:none">ログアウト</button></header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+/* 選手用の physical.html と同じ GAS_URL を貼る */
+const CONFIG = { GAS_URL: 'https://script.google.com/macros/s/AKfycbwUeRvPWAAMxI1Jfk908LFvRIYGZyfm7vOWshM90gncbNiH5eHOaBTcRI_F2Wx9Q79-nQ/exec' };
+
+const S = { token: sessionStorage.getItem('phys_coach_token') || '', tab: 'confirm', data: null, sel: new Set(), coachName: localStorage.getItem('phys_coach_name') || '', fy: null };
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => { const p = String(s).split('-'); return p.length === 3 ? Number(p[1]) + '/' + Number(p[2]) : s; };
+function toast(m, ms = 2500) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
+async function api(action, p = {}) {
+  const res = await fetch(CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: S.token }, p)) });
+  const r = await res.json();
+  if (!r.ok && String(r.error).indexOf('COACH_AUTH') === 0) { logout(); throw new Error('ログインし直してください'); }
+  return r;
+}
+function logout() { S.token = ''; sessionStorage.removeItem('phys_coach_token'); render(); }
+
+function render() {
+  const app = $('#app');
+  $('#logout').style.display = S.token ? '' : 'none';
+  if (!/^https:\/\/script\.google\.com\//.test(CONFIG.GAS_URL)) { app.innerHTML = '<div class="card warn">CONFIG.GAS_URL が未設定です。physical_coach.html の上の方に貼ってください。</div>'; return; }
+  if (!S.token) {
+    app.innerHTML = `<div class="card" style="max-width:360px;margin:40px auto"><h2>コーチ用PIN</h2>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN">
+      <button class="btn" id="login" style="width:100%;margin-top:10px">ログイン</button><div id="lmsg"></div>
+      <p class="muted">PINはスプレッドシートの「設定」シートの COACH_PIN です。</p></div>`;
+    return;
+  }
+  if (!S.data) { app.innerHTML = '<div class="card empty">読み込み中…</div>'; return; }
+  app.innerHTML = `<div class="tabs">
+      <button data-tab="confirm" class="${S.tab === 'confirm' ? 'on' : ''}">未確認 ${S.data.unconfirmedTotal}</button>
+      <button data-tab="players" class="${S.tab === 'players' ? 'on' : ''}">選手</button>
+      <button data-tab="tools" class="${S.tab === 'tools' ? 'on' : ''}">同期・集計</button></div>
+    <div id="body"></div>`;
+  if (S.tab === 'confirm') renderConfirm();
+  if (S.tab === 'players') renderPlayers();
+  if (S.tab === 'tools') renderTools();
+}
+
+function renderConfirm() {
+  const list = S.data.unconfirmed;
+  if (!list.length) { $('#body').innerHTML = '<div class="card empty">未確認の記録はありません</div>'; return; }
+  let html = `<div class="bar"><span class="sp"><b>${S.sel.size}</b> 件選択中</span>
+    <input id="cname" value="${esc(S.coachName)}" placeholder="確認者名" style="width:110px">
+    <button class="btn" id="doconfirm" ${S.sel.size ? '' : 'disabled'}>コーチ確認</button></div>
+    <div class="card"><div class="muted" style="margin-bottom:6px">選手が入力した記録のうち、ペア確認がないもの。目の前で見た記録だけ確認してください。${S.data.unconfirmedTotal > list.length ? '（新しい' + list.length + '件を表示）' : ''}</div><table>`;
+  let lastDate = '';
+  list.forEach(u => {
+    if (u.date !== lastDate) {
+      const ids = list.filter(x => x.date === u.date).map(x => x.id);
+      const all = ids.every(id => S.sel.has(id));
+      html += `<tr class="daterow"><td><input type="checkbox" data-date="${esc(u.date)}" ${all ? 'checked' : ''}></td><td colspan="4">${esc(u.date)}（${ids.length}件）</td></tr>`;
+      lastDate = u.date;
+    }
+    html += `<tr class="${S.sel.has(u.id) ? 'sel' : ''}"><td><input type="checkbox" data-id="${esc(u.id)}" ${S.sel.has(u.id) ? 'checked' : ''}></td>
+      <td>${esc(u.name)}</td><td>${esc(u.event)}${u.note ? '<div class="muted">' + esc(u.note) + '</div>' : ''}</td>
+      <td class="v">${esc(u.value)}<span class="muted"> ${esc(u.unit)}</span></td><td class="muted">${esc(u.venue)}${u.lineName ? '<div>LINE: ' + esc(u.lineName) + '</div>' : ''}</td></tr>`;
+  });
+  $('#body').innerHTML = html + '</table></div>';
+}
+
+function renderPlayers() {
+  const ps = S.data.players;
+  const noDob = ps.filter(p => p.status === '在籍' && !p.dob).length;
+  $('#body').innerHTML = `
+  ${noDob ? `<div class="card warn">生年月日が未入力の在籍選手が ${noDob} 人います。生年月日がないと発育段階が計算できません。</div>` : ''}
+  <div class="card"><h2>選手一覧</h2>
+    <div class="muted">対象はクラブ生・スクール生です（区分はNotionから同期）。生年月日は、選手・保護者がLINEのマイページから設定します。ここでも直せます。生年月日を変えると、その選手の発育段階を自動で計算し直します。</div>
+    <div style="overflow-x:auto"><table class="pl" style="min-width:680px">
+      <tr><th>表示名</th><th>生年月日</th><th>学年</th><th>区分</th><th>在籍状態</th><th>連携</th><th></th></tr>
+      ${ps.map(p => `<tr data-pid="${esc(p.id)}">
+        <td><input data-k="name" value="${esc(p.name)}"></td>
+        <td><input data-k="dob" type="date" value="${esc(p.dob)}"></td>
+        <td><select data-k="grade">${['小4', '小5', '小6', '中1', '中2', '中3', 'その他'].map(g => `<option ${g === p.grade ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
+        <td class="muted">${esc(p.kubun || '—')}</td>
+        <td><select data-k="status">${['在籍', '在籍外'].map(g => `<option ${g === p.status ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
+        <td>${p.notion ? '<span class="tag">Notion</span>' : ''} ${p.line ? '<span class="tag">LINE</span>' : ''}</td>
+        <td><button class="btn sm" data-savep="${esc(p.id)}">保存</button></td></tr>`).join('')}
+    </table></div>
+  </div>
+  <div class="card"><h2>選手を手動で追加（Notionにいない選手）</h2>
+    <div class="grid2"><input id="np_name" placeholder="名前"><select id="np_grade">${['小4', '小5', '小6', '中1', '中2', '中3'].map(g => `<option>${g}</option>`).join('')}</select></div>
+    <div class="grid2" style="margin-top:8px"><select id="np_kubun"><option>クラブ</option><option>スクール</option></select><span class="muted" style="align-self:center">LINE連携がないため、生年月日はこの画面で入力</span></div>
+    <div class="grid2" style="margin-top:8px"><input id="np_dob" type="date"><button class="btn" id="addp">追加</button></div>
+  </div>`;
+}
+
+function renderTools() {
+  const fy = S.fy || S.data.fiscalYear;
+  $('#body').innerHTML = `
+  <div class="card"><h2>Notionから選手を同期</h2>
+    <div class="muted">会員マスタDBの区分（クラブ・スクール）、ステータス、学年（設定シートで指定）に合う会員を取り込みます。一般の会員は取り込みません。表示名・生年月日はシート側を残します。</div>
+    <button class="btn" id="sync" style="margin-top:10px">同期する</button><div id="syncmsg"></div></div>
+  <div class="card"><h2>基準値集計（目標段階表の確定値づくり用）</h2>
+    <div class="muted">確認済みの記録だけを使い、種目×区分ごとに1人1値（年度内の自己ベスト）で分布を出します。結果はスプレッドシートの「基準値集計」シートに出ます。「コーチ確認のみ」の行も別に出ます。確定値は、それを見て「目標段階表」に手で入れてください。</div>
+    <div class="grid2" style="margin-top:10px"><select id="fy">${[fy - 1, fy, fy + 1].map(y => `<option ${y === fy ? 'selected' : ''}>${y}</option>`).join('')}</select><button class="btn" id="stats">集計する</button></div>
+    <div id="statsmsg"></div></div>
+  <div class="card"><h2>発育段階を全員再計算</h2>
+    <div class="muted">設定シートの段階の境界を変えたときや、シートを直接書き換えたときに使います。</div>
+    <button class="btn sub" id="recalc" style="margin-top:10px">再計算する</button><div id="recmsg"></div></div>`;
+}
+
+async function load() {
+  try { const r = await api('coachData'); if (!r.ok) { toast(r.error, 4000); return; } S.data = r; S.sel.forEach(id => { if (!r.unconfirmed.some(u => u.id === id)) S.sel.delete(id); }); render(); }
+  catch (e) { if (S.token) toast('通信できませんでした'); }
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'login') {
+    t.disabled = true;
+    try { const r = await api('coachLogin', { pin: $('#pin').value }); if (!r.ok) { $('#lmsg').innerHTML = `<div class="warn">${esc(r.error)}</div>`; t.disabled = false; return; }
+      S.token = r.token; sessionStorage.setItem('phys_coach_token', r.token); render(); load(); }
+    catch (er) { $('#lmsg').innerHTML = '<div class="warn">通信できませんでした</div>'; t.disabled = false; }
+    return;
+  }
+  if (t.id === 'logout') return logout();
+  if (t.dataset.tab) { S.tab = t.dataset.tab; return render(); }
+  if (t.id === 'doconfirm') {
+    const name = $('#cname').value.trim() || 'コーチ'; S.coachName = name; localStorage.setItem('phys_coach_name', name);
+    t.disabled = true; t.textContent = '保存中…';
+    try { const r = await api('coachConfirm', { ids: [...S.sel], coachName: name }); if (!r.ok) { toast(r.error, 4000); t.disabled = false; t.textContent = 'コーチ確認'; return; }
+      toast(r.count + '件を確認済みにしました'); S.sel.clear(); load(); } catch (er) { toast(er.message); }
+    return;
+  }
+  if (t.dataset.savep) {
+    const tr = t.closest('tr'); const g = k => tr.querySelector(`[data-k="${k}"]`).value;
+    t.disabled = true;
+    try { const r = await api('updatePlayer', { pid: t.dataset.savep, name: g('name'), dob: g('dob'), grade: g('grade'), status: g('status') });
+      toast(r.ok ? '保存しました' : r.error, 3500); if (r.ok) load(); else t.disabled = false; } catch (er) { toast(er.message); t.disabled = false; }
+    return;
+  }
+  if (t.id === 'addp') {
+    const name = $('#np_name').value.trim(); if (!name) return toast('名前を入れてください');
+    try { const r = await api('addPlayer', { name, grade: $('#np_grade').value, kubun: $('#np_kubun').value, dob: $('#np_dob').value }); toast(r.ok ? '追加しました' : r.error); if (r.ok) load(); } catch (er) { toast(er.message); }
+    return;
+  }
+  if (t.id === 'sync') {
+    t.disabled = true; t.textContent = '同期中…';
+    try {
+      const r = await api('coachSync');
+      if (r.ok) { await load(); toast(`同期しました：追加 ${r.added}人 / 更新 ${r.updated}人 / 在籍外 ${r.left}人`, 5000); return; }
+      $('#syncmsg').innerHTML = `<div class="warn">${esc(r.error)}</div>`;
+    } catch (er) { $('#syncmsg').innerHTML = `<div class="warn">${esc(er.message)}</div>`; }
+    t.disabled = false; t.textContent = '同期する'; return;
+  }
+  if (t.id === 'stats') {
+    t.disabled = true; S.fy = Number($('#fy').value);
+    try { const r = await api('coachStats', { fiscalYear: S.fy }); $('#statsmsg').innerHTML = r.ok ? `<div class="okmsg">${r.rows}行を「基準値集計」シートに書き出しました</div>` : `<div class="warn">${esc(r.error)}</div>`; } catch (er) { toast(er.message); }
+    t.disabled = false; return;
+  }
+  if (t.id === 'recalc') {
+    t.disabled = true;
+    try { const r = await api('coachRecompute'); $('#recmsg').innerHTML = r.ok ? `<div class="okmsg">${r.players}人の身体測定、${r.logs}件の記録を更新しました</div>` : `<div class="warn">${esc(r.error)}</div>`; } catch (er) { toast(er.message); }
+    t.disabled = false;
+  }
+});
+document.addEventListener('change', e => {
+  const c = e.target;
+  if (c.dataset.id) { c.checked ? S.sel.add(c.dataset.id) : S.sel.delete(c.dataset.id); renderConfirm(); }
+  if (c.dataset.date) { S.data.unconfirmed.filter(u => u.date === c.dataset.date).forEach(u => c.checked ? S.sel.add(u.id) : S.sel.delete(u.id)); renderConfirm(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pin') $('#login').click(); });
+
+render();
+if (S.token) load();
+</script>
+</body>
+</html>
