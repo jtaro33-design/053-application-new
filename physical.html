@@ -204,7 +204,7 @@ async function refreshBoot() {
   try {
     const r = await api('bootstrap');
     if (!r.ok) { toast(r.error, 4000); return; }
-    S.boot = r; localStorage.setItem('phys_boot', JSON.stringify(r));
+    S.boot = r; r.session = S.session; if (S.session) localStorage.setItem('phys_boot', JSON.stringify(r));
     if (!S.pid && r.mine && r.mine.length === 1) { S.pid = r.mine[0]; localStorage.setItem('phys_pid', S.pid); }
     if (S.pid && !players().some(p => p.id === S.pid)) S.pid = '';
     renderAll();
@@ -244,8 +244,12 @@ function renderHome() {
   const el = $('#v-home'); const p = me();
   if (!S.boot) { el.innerHTML = '<div class="card empty">読み込み中…</div>'; return; }
   if (!p) {
-    const noTarget = S.line.linked && S.boot.mine && !S.boot.mine.length;
-    el.innerHTML = noTarget ? '<div class="card empty">フィジカル記録と発育段階の判定は、クラブ生・スクール生のみ利用できます。<br>このLINEには対象の選手が登録されていません。</div>' : '<div class="card empty">上の「名前を選ぶ」から、自分の名前を選んでください。</div>';
+    let msg;
+    if (!S.line.linked) msg = S.line.error ? esc(S.line.error) : 'フィジカル記録は、公式LINEのマイページから開いてください。';
+    else if (role() === 'coach') msg = 'コーチとして開いています。<br>上の「名前を選ぶ」から選手を選ぶと、その選手の記録・グラフ・身長を見られます。「みんな」では全員の記録を見られます。';
+    else if (!players().length) msg = 'フィジカル記録と発育段階の判定は、クラブ生・スクール生のみ利用できます。<br>このLINEには対象の選手が登録されていません。';
+    else msg = '上の「名前を選ぶ」から、自分の名前を選んでください。';
+    el.innerHTML = `<div class="card empty">${msg}</div>` + coachRegisterCard();
     return;
   }
   const th = thisMonthTheme();
@@ -272,7 +276,16 @@ function renderHome() {
       <li><div class="main"><div>${esc(e.name)}</div><div class="muted">${md(l[1])} ${confBadge(l)} ${l[7] ? '<span class="badge wait">試合週</span>' : ''}</div></div>
       <div class="v">${fmtV(e, l[4])}<small> ${esc(unitOf(e))}</small></div>
       <button class="btn sm sub" data-cancel="${esc(l[0])}">取消</button></li>`; }).join('')}</ul>` : '<div class="empty">まだ記録がありません。「記録する」から始めよう。</div>'}
-  </div>`;
+  </div>${coachRegisterCard()}`;
+}
+function role() { return S.boot && S.boot.viewer ? S.boot.viewer.role : 'none'; }
+// コーチのLINEを一度だけ登録する（PINが必要）。登録後は全員を見られる
+function coachRegisterCard() {
+  if (!S.line.linked || role() === 'coach') return '';
+  return `<details class="card" style="padding:12px 14px"><summary>コーチの方へ</summary>
+    <div class="muted" style="margin-top:8px">コーチ用PINを入れると、このLINEをコーチとして登録します。登録すると、全員の記録を見られます。</div>
+    <div class="row" style="margin-top:8px"><input id="coachpin" type="password" inputmode="numeric" autocomplete="off" placeholder="コーチ用PIN"><button class="btn sm" id="coachreg" style="flex:0 0 auto;padding:10px 14px">登録</button></div>
+  </details>`;
 }
 
 /* ---------- 入力 ---------- */
@@ -471,7 +484,11 @@ function passSummary(logs) {
 }
 
 /* ---------- みんな ---------- */
+function canSeePeers() { return role() === 'club' || role() === 'coach'; }
 function renderAll() {
+  const allBtn = document.querySelector('#nav button[data-v="all"]');
+  if (allBtn) allBtn.style.display = canSeePeers() ? '' : 'none';
+  if (S.view === 'all' && !canSeePeers()) S.view = 'home';
   renderWho();
   renderHome(); if (S.view === 'input') renderInput(); if (S.view === 'graph') renderGraph(); if (S.view === 'all') renderEveryone(); if (S.view === 'body') renderBody(); if (S.view === 'dob') renderDob();
   renderSync();
@@ -481,17 +498,23 @@ function renderEveryone() {
   if (!S.boot) { el.innerHTML = ''; return; }
   if (!S.aEid || !ev(S.aEid)) S.aEid = (S.boot.events.find(e => e.id === 'SP20') || S.boot.events[0]).id;
   const e = ev(S.aEid);
-  let list = players(); if (S.aDiv !== 'all') list = list.filter(p => p.div === S.aDiv);
+  if (!canSeePeers()) { el.innerHTML = '<div class="card empty">「みんな」はクラブ生だけが見られます。</div>'; return; }
+  const isCoach = role() === 'coach';
+  const filters = isCoach ? [['all', '全員'], ['クラブ', 'クラブ'], ['スクール', 'スクール'], ['小学生', '小学生'], ['中学生', '中学生']] : [['all', '全員'], ['小学生', '小学生'], ['中学生', '中学生']];
+  if (!filters.some(f => f[0] === S.aDiv)) S.aDiv = 'all';
+  let list = S.boot.peers || [];
+  if (S.aDiv === 'クラブ' || S.aDiv === 'スクール') list = list.filter(p => p.kubun === S.aDiv);
+  else if (S.aDiv !== 'all') list = list.filter(p => p.div === S.aDiv);
   const all = S.boot.logs.filter(l => l[3] === e.id);
   el.innerHTML = `
   <div class="card">
     <select id="asel">${S.boot.events.map(x => `<option value="${esc(x.id)}" ${x.id === e.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-    <div class="chips" style="margin-top:8px">${[['all', '全員'], ['小学生', '小学生'], ['中学生', '中学生']].map(([k, n]) => `<button class="chip ${S.aDiv === k ? 'on' : ''}" data-div="${k}">${n}</button>`).join('')}</div>
-    <div class="note">並びは名前順です。発育段階（PHV前・中・後）で、同じ数値でも意味が変わります。自分の前回と比べるのがいちばん大事。</div>
+    <div class="chips" style="margin-top:8px">${filters.map(([k, n]) => `<button class="chip ${S.aDiv === k ? 'on' : ''}" data-div="${k}">${n}</button>`).join('')}</div>
+    <div class="note">${isCoach ? 'コーチ表示：クラブ生・スクール生の全員です。' : 'クラブ生同士の記録です。'}並びは名前順です。発育段階（PHV前・中・後）で、同じ数値でも意味が変わります。自分の前回と比べるのがいちばん大事。</div>
   </div>
   <div class="card"><ul class="list">
     ${list.map(p => { const L = all.filter(l => l[2] === p.id).sort((a, b) => a[1].localeCompare(b[1])); const last = L[L.length - 1]; const best = bestOf(e, L); return `
-      <li class="${p.id === S.pid ? 'me' : ''}"><div class="main"><div style="font-weight:${p.id === S.pid ? 800 : 500}">${esc(p.name)}</div><div class="muted">${esc(p.grade)} ${stageBadge(p.stage)}</div></div>
+      <li class="${p.id === S.pid ? 'me' : ''}"><div class="main"><div style="font-weight:${p.id === S.pid ? 800 : 500}">${esc(p.name)}</div><div class="muted">${esc(p.grade)}${isCoach ? '・' + esc(p.kubun || '') : ''} ${stageBadge(p.stage)}</div></div>
       <div style="text-align:right"><div class="v">${last ? fmtV(e, last[4]) : '—'}<small> ${last ? esc(unitOf(e)) : ''}</small></div>${L.length > 1 && e.type !== 'pass' ? `<div class="muted">ベスト ${fmtV(e, best)}</div>` : ''}</div></li>`; }).join('')}
   </ul></div>`;
 }
@@ -630,6 +653,13 @@ document.addEventListener('click', async e => {
   if (t.id === 'save') return saveInput();
   if (t.id === 'bsave') return saveBody();
   if (t.dataset.dob) return saveDob(t.dataset.dob, t);
+  if (t.id === 'coachreg') {
+    const pin = ($('#coachpin') || {}).value || ''; if (!pin) return toast('PINを入れてください');
+    t.disabled = true;
+    try { const r = await api('registerCoach', { pin }); if (!r.ok) { toast(r.error, 3500); t.disabled = false; return; } toast('コーチとして登録しました'); await refreshBoot(); }
+    catch (er) { toast('通信できませんでした'); t.disabled = false; }
+    return;
+  }
   if (t.dataset.div) { S.aDiv = t.dataset.div; return renderEveryone(); }
   if (t.dataset.g) {
     const g = t.classList.contains('on') ? '' : t.dataset.g;
@@ -690,10 +720,12 @@ async function initLine() {
   } catch (e) { }
 }
 (async function start() {
-  try { const c = JSON.parse(localStorage.getItem('phys_boot') || 'null'); if (c && c.ok) { S.boot = c; renderAll(); } } catch (e) { }
-  if (!S.boot) renderHome();
+  renderHome();
   if (!/^https:\/\/script\.google\.com\//.test(CONFIG.GAS_URL)) { $('#v-home').innerHTML = '<div class="card warn">CONFIG.GAS_URL が未設定です。physical.html の上の方にある GAS_URL に、GASのウェブアプリURLを貼ってください。</div>'; return; }
   await initLine();
+  // 前回の表示データは、同じLINEで本人確認できているときだけ使う
+  if (S.session) { try { const c = JSON.parse(localStorage.getItem('phys_boot') || 'null'); if (c && c.ok && c.session === S.session) { S.boot = c; renderAll(); } } catch (e) { } }
+  else localStorage.removeItem('phys_boot');
   const startView = new URLSearchParams(location.search).get('view');
   await refreshBoot();
   if (['input', 'graph', 'all', 'body', 'dob'].includes(startView)) go(startView);
