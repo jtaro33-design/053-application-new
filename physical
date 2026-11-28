@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3d2b">
+<title>053 フィジカル</title>
+<style>
+:root{
+  --green:#1f3d2b; --green2:#2d5a3f; --gold:#c9a96a; --beige:#f3e7c9; --bg:#f6f3ec; --card:#fff;
+  --ink:#1d241f; --sub:#66706a; --line:#e3ddd0; --pre:#3f6fb0; --mid:#c08a1e; --post:#2f8a55; --bad:#b4442f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;line-height:1.5}
+header{position:sticky;top:0;z-index:10;background:var(--green);color:var(--beige);padding:10px 14px calc(10px);display:flex;align-items:center;gap:10px}
+header .logo{font-weight:800;letter-spacing:.04em;font-size:15px;white-space:nowrap}
+header .logo span{color:var(--gold)}
+header select{flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--gold);background:#29503a;color:var(--beige)}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 9px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--green);font-weight:700}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--green);display:flex;align-items:center;gap:8px}
+.muted{color:var(--sub);font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+label.f{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+input,select,textarea{font-size:16px;font-family:inherit;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+input.big{font-size:30px;font-weight:700;text-align:center;padding:12px;letter-spacing:.02em}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;background:var(--green);color:var(--beige)}
+.btn:disabled{opacity:.5}
+.btn.sub{background:#fff;color:var(--green);border:1px solid var(--green)}
+.btn.sm{display:inline-block;width:auto;padding:6px 10px;font-size:12px;border-radius:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--green);border-color:var(--green);color:var(--beige)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.ev{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:left;font-size:14px;color:var(--ink);min-height:54px}
+.ev small{display:block;color:var(--sub);font-size:11px}
+.ev.on{border:2px solid var(--green);background:#eef4ef;padding:9px}
+.seg{display:flex;border:1px solid var(--green);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;color:var(--green);padding:11px 4px;font-size:14px;font-weight:600}
+.seg button+button{border-left:1px solid var(--green)}
+.seg button.on{background:var(--green);color:var(--beige)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.st-pre{color:var(--pre)}.st-mid{color:var(--mid)}.st-post{color:var(--post)}.st-none{color:#9aa}
+.ok{color:var(--post)}.wait{color:#9a8a6a}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .main{flex:1;min-width:0}
+.list .v{font-weight:700;font-size:16px;white-space:nowrap}
+.me{background:#fbf6e8;margin:0 -14px;padding-left:14px!important;padding-right:14px!important}
+.theme{display:flex;gap:10px}
+.theme>div{flex:1;border-radius:12px;padding:10px;background:#eef4ef;border:1px solid #d5e3d8}
+.theme b{display:block;font-size:14px;margin-top:2px}
+.theme .lbl{font-size:11px;color:var(--green2);font-weight:700}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kpi div{background:#f8f6f0;border-radius:10px;padding:8px 4px}
+.kpi b{display:block;font-size:18px}
+.kpi span{font-size:11px;color:var(--sub)}
+.result{border:2px solid var(--gold);background:#fffaf0}
+.result .big{font-size:24px;font-weight:800}
+.note{font-size:12px;color:var(--sub);background:#f8f6f0;border-radius:10px;padding:8px 10px;margin-top:8px}
+.warn{font-size:13px;color:var(--bad);background:#fbece8;border-radius:10px;padding:8px 10px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:.95}
+.sync{font-size:11px;color:var(--gold);white-space:nowrap}
+svg.chart{width:100%;height:auto;display:block}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{color:var(--sub);font-weight:600;font-size:11.5px}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.sw{position:relative;width:50px;height:30px;flex:0 0 50px}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#ccc;border-radius:30px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span:before{transform:translateX(20px)}
+.empty{text-align:center;color:var(--sub);padding:24px 8px}
+.scorebtn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.scorebtn button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 2px;font-size:20px;font-weight:800;color:var(--ink)}
+.scorebtn button small{display:block;font-size:10px;font-weight:500;color:var(--sub);line-height:1.2}
+.scorebtn button.on{background:var(--green);color:var(--beige);border-color:var(--green)}
+.scorebtn button.on small{color:var(--beige)}
+details summary{cursor:pointer;color:var(--green);font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">053 <span>PHYSICAL</span></div>
+  <select id="who" aria-label="名前を選ぶ"><option value="">名前を選ぶ</option></select>
+  <div class="sync" id="sync"></div>
+</header>
+
+<main>
+  <!-- ホーム -->
+  <section class="view on" id="v-home"></section>
+  <!-- 入力 -->
+  <section class="view" id="v-input"></section>
+  <!-- グラフ -->
+  <section class="view" id="v-graph"></section>
+  <!-- みんな -->
+  <section class="view" id="v-all"></section>
+  <!-- 身体 -->
+  <section class="view" id="v-body"></section>
+  <!-- 生年月日の設定（LINEのマイページからの入口） -->
+  <section class="view" id="v-dob"></section>
+</main>
+
+<nav id="nav">
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button data-v="input"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>記録する</button>
+  <button data-v="graph"><svg viewBox="0 0 24 24"><path d="M4 19h16M5 16l4-5 4 3 6-8"/></svg>グラフ</button>
+  <button data-v="all"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/></svg>みんな</button>
+  <button data-v="body"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7h8M9 21h6"/><circle cx="12" cy="3.5" r=".5"/></svg>身長・成長</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   053 Academy フィジカル記録アプリ（選手用）
+   設定はこの1つだけ
+   ========================================================= */
+const CONFIG = {
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbwUeRvPWAAMxI1Jfk908LFvRIYGZyfm7vOWshM90gncbNiH5eHOaBTcRI_F2Wx9Q79-nQ/exec'
+};
+/* 入口: LINEのマイページ → https://liff.line.me/2009553339-EXb6GNt4?mode=physical など
+   → 053-application-new の index.html がLINE認証し、IDトークンを sessionStorage に入れてこのページへ移る
+   → このページはIDトークンをGASで検証し、6時間有効のセッションを受け取る
+   mode と開く画面:
+     physical      → ホーム
+     physicalinput → 記録する
+     physicalbody  → 身長・成長
+     physicaldob   → 生年月日の設定
+   このページを直接開いた場合は、LINEの本人確認なし（名前を選んで記録だけできる） */
+
+/* ---------- 状態 ---------- */
+const S = {
+  boot: null, pid: localStorage.getItem('phys_pid') || '', line: { linked: false, name: '' }, session: '',
+  view: 'home', body: {}, axisFilter: 'theme', eid: '', gEid: localStorage.getItem('phys_geid') || '', aEid: localStorage.getItem('phys_aeid') || '',
+  aDiv: 'all', inputVal: {}, lastResult: null, saving: false, mine: null
+};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const md = s => { const p = String(s).split('-'); return Number(p[1]) + '/' + Number(p[2]); };
+function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), ms); }
+
+/* ---------- 通信 ---------- */
+async function api(action, payload = {}) {
+  const body = Object.assign({ action, session: S.session }, payload);
+  const res = await fetch(CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error('NETWORK');
+  return res.json();
+}
+// 送れなかった記録を端末に保存して、あとで自動送信
+const pending = {
+  list() { try { return JSON.parse(localStorage.getItem('phys_pending') || '[]'); } catch (e) { return []; } },
+  save(l) { localStorage.setItem('phys_pending', JSON.stringify(l)); renderSync(); },
+  push(item) { const l = this.list(); l.push(item); this.save(l); },
+  async flush() {
+    const l = this.list(); if (!l.length) return;
+    const rest = [];
+    for (const item of l) {
+      try { const r = await api(item.action, item.payload); if (!r.ok) { toast('未送信の記録でエラー: ' + r.error, 4000); } }
+      catch (e) { rest.push(item); }
+    }
+    this.save(rest);
+    if (rest.length < l.length) { toast('未送信だった記録を送りました'); refreshBoot(); }
+  }
+};
+function renderSync() { const n = pending.list().length; $('#sync').textContent = n ? '未送信 ' + n : ''; }
+
+/* ---------- 起動データ ---------- */
+function players() { return S.boot ? S.boot.players : []; }
+function me() { return players().find(p => p.id === S.pid) || null; }
+function ev(id) { return S.boot ? S.boot.events.find(e => e.id === id) : null; }
+function pname(id) { const p = players().find(x => x.id === id); return p ? p.name : ''; }
+function myLogs(eid) { return (S.boot ? S.boot.logs : []).filter(l => l[2] === S.pid && (!eid || l[3] === eid)); }
+function fmtV(e, v) { if (v == null || v === '') return '—'; if (e.type === 'pass') return Number(v) >= 1 ? '合格' : '不合格'; return Number(v).toFixed(e.dec) + (e.unit === '判定' || e.unit === '点' ? '' : ''); }
+function unitOf(e) { return e.type === 'pass' ? '' : (e.unit === '判定' ? '' : e.unit); }
+function better(e, a, b) { return e.better === 'low' ? a < b : a > b; }
+function bestOf(e, logs) { let b = null; logs.forEach(l => { if (b === null || better(e, l[4], b)) b = l[4]; }); return b; }
+function stageBadge(s) { if (!s) return '<span class="badge st-none">段階未計算</span>'; const c = s === 'PHV前' ? 'st-pre' : s === 'PHV中' ? 'st-mid' : 'st-post'; return `<span class="badge ${c}">${esc(s)}</span>`; }
+function confBadge(l) { return l[5] ? `<span class="badge ok">${esc(l[6] || '確認済')}</span>` : '<span class="badge wait">未確認</span>'; }
+function target(eid, div) { return (S.boot.targets || []).find(t => t.eid === eid && t.div === div) || null; }
+function thisMonthTheme() { const m = new Date().getMonth() + 1; return (S.boot && S.boot.themes || []).find(t => t.month === m) || null; }
+function inMatchWeek(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00'); const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const key = mon.getFullYear() + '-' + String(mon.getMonth() + 1).padStart(2, '0') + '-' + String(mon.getDate()).padStart(2, '0');
+  return (S.boot.matchWeeks || []).some(w => w.start === key);
+}
+
+async function refreshBoot() {
+  try {
+    const r = await api('bootstrap');
+    if (!r.ok) { toast(r.error, 4000); return; }
+    S.boot = r; localStorage.setItem('phys_boot', JSON.stringify(r));
+    if (!S.pid && r.mine && r.mine.length === 1) { S.pid = r.mine[0]; localStorage.setItem('phys_pid', S.pid); }
+    if (S.pid && !players().some(p => p.id === S.pid)) S.pid = '';
+    renderAll();
+  } catch (e) { if (!S.boot) $('#v-home').innerHTML = '<div class="card empty">通信できませんでした。電波の良い場所で開き直してください。</div>'; }
+}
+
+/* ---------- グラフ（SVG） ---------- */
+function chart(o) {
+  const W = 340, H = 210, L = 44, R = 12, T = 14, B = 28;
+  const pts = o.pts.slice().sort((a, b) => a.t - b.t);
+  if (!pts.length) return '<div class="empty">まだ記録がありません</div>';
+  let x0 = pts[0].t, x1 = pts[pts.length - 1].t; if (x1 - x0 < 864e5 * 20) { x0 -= 864e5 * 15; x1 += 864e5 * 15; }
+  const ys = pts.map(p => p.y).concat((o.lines || []).map(l => l.y));
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.12 || Math.abs(y1) * 0.05 || 1; y0 -= pad; y1 += pad;
+  const X = t => L + (t - x0) / (x1 - x0) * (W - L - R);
+  const Y = v => o.invert ? T + (v - y0) / (y1 - y0) * (H - T - B) : H - B - (v - y0) / (y1 - y0) * (H - T - B);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="推移グラフ">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = y0 + (y1 - y0) * i / 4, y = Y(v);
+    s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#ece7dc"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8a918c">${v.toFixed(o.dec > 1 ? 1 : o.dec)}</text>`;
+  }
+  const cols = { 'ベース': '#9aa79f', '標準': '#c9a96a', 'トップ': '#1f3d2b', '目標': '#b4442f' };
+  (o.lines || []).forEach(l => {
+    const y = Y(l.y);
+    s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="${cols[l.label] || '#999'}" stroke-dasharray="5 4" stroke-width="1.4"/><text x="${W - R - 2}" y="${y - 4}" text-anchor="end" font-size="10" font-weight="700" fill="${cols[l.label] || '#999'}">${esc(l.label)} ${l.y}</text>`;
+  });
+  if (pts.length > 1) s += `<polyline fill="none" stroke="#2d5a3f" stroke-width="2.2" stroke-linejoin="round" points="${pts.map(p => X(p.t) + ',' + Y(p.y)).join(' ')}"/>`;
+  pts.forEach(p => { s += `<circle cx="${X(p.t)}" cy="${Y(p.y)}" r="4.6" fill="${p.conf ? '#2d5a3f' : '#fff'}" stroke="#2d5a3f" stroke-width="2"/>`; });
+  const fmtD = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); };
+  s += `<text x="${L}" y="${H - 8}" font-size="10" fill="#8a918c">${fmtD(x0)}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" font-size="10" fill="#8a918c">${fmtD(x1)}</text>`;
+  if (o.invert) s += `<text x="${L + 4}" y="${T + 10}" font-size="10" fill="#2d5a3f" font-weight="700">↑速い</text>`;
+  return s + '</svg>';
+}
+
+/* ---------- ホーム ---------- */
+function renderHome() {
+  const el = $('#v-home'); const p = me();
+  if (!S.boot) { el.innerHTML = '<div class="card empty">読み込み中…</div>'; return; }
+  if (!p) {
+    const noTarget = S.line.linked && S.boot.mine && !S.boot.mine.length;
+    el.innerHTML = noTarget ? '<div class="card empty">フィジカル記録と発育段階の判定は、クラブ生・スクール生のみ利用できます。<br>このLINEには対象の選手が登録されていません。</div>' : '<div class="card empty">上の「名前を選ぶ」から、自分の名前を選んでください。</div>';
+    return;
+  }
+  const th = thisMonthTheme();
+  const logs = myLogs().slice().sort((a, b) => (b[1] + b[0]).localeCompare(a[1] + a[0])).slice(0, 8);
+  const n = pending.list().length;
+  const needDob = S.boot.mine && S.boot.mine.includes(S.pid) && !p.stage;
+  el.innerHTML = `
+  <div class="card">
+    <div class="row" style="align-items:flex-start">
+      <div><div style="font-size:18px;font-weight:800">${esc(p.name)}</div><div class="muted">${esc(p.grade)}</div></div>
+      <div style="flex:0 0 auto;text-align:right">${stageBadge(p.stage)}<div class="muted" style="font-size:10.5px">発育段階（目安）</div></div>
+    </div>
+    ${needDob ? `<div class="note">発育段階を出すには、生年月日の設定と身体測定が必要です。<button class="btn sm sub" data-go="dob" style="margin-left:6px">生年月日を設定</button></div>` : ''}
+    ${n ? `<div class="warn">送れていない記録が ${n} 件あります。電波が戻ると自動で送ります。<button class="btn sm sub" id="retry" style="margin-left:6px">今すぐ送る</button></div>` : ''}
+  </div>
+  ${th ? `<div class="card"><h2>${new Date().getMonth() + 1}月の本番テーマ</h2>
+    <div class="theme">
+      <div><span class="lbl">テーマA${th.aDay ? '（' + esc(th.aDay) + '）' : ''}</span><b>${esc(th.a)}</b></div>
+      <div><span class="lbl">テーマB${th.bDay ? '（' + esc(th.bDay) + '）' : ''}</span><b>${esc(th.b)}</b></div>
+    </div>${th.note ? `<div class="note">${esc(th.note)}</div>` : ''}
+    <button class="btn" style="margin-top:12px" data-go="input">記録する</button></div>` : ''}
+  <div class="card"><h2>最近の記録</h2>
+    ${logs.length ? `<ul class="list">${logs.map(l => { const e = ev(l[3]) || { name: l[3], unit: '', dec: 0, type: 'num' }; return `
+      <li><div class="main"><div>${esc(e.name)}</div><div class="muted">${md(l[1])} ${confBadge(l)} ${l[7] ? '<span class="badge wait">試合週</span>' : ''}</div></div>
+      <div class="v">${fmtV(e, l[4])}<small> ${esc(unitOf(e))}</small></div>
+      <button class="btn sm sub" data-cancel="${esc(l[0])}">取消</button></li>`; }).join('')}</ul>` : '<div class="empty">まだ記録がありません。「記録する」から始めよう。</div>'}
+  </div>`;
+}
+
+/* ---------- 入力 ---------- */
+// 描き直しても、入力途中の値を消さない（reset=true のときだけ消す）
+const FORM_IDS = ['val', 'fh', 'reach', 'note', 'venue', 'pair', 'date'];
+function renderInput(reset) {
+  const keep = {}; let keepEid = S.eid, keepSel = null, keepMatch = null, keepFhNew = null;
+  if (!reset) {
+    FORM_IDS.forEach(id => { const f = document.getElementById(id); if (f) keep[id] = f.value; });
+    const on = document.querySelector('#score .on, #pass .on'); if (on) keepSel = on.dataset.s;
+    const m = document.getElementById('match'); if (m) keepMatch = m.checked;
+    const fn = document.getElementById('fhnew'); if (fn) keepFhNew = fn.checked;
+  }
+  const active = document.activeElement && document.activeElement.id;
+  drawInput();
+  if (reset || keepEid !== S.eid) return;
+  FORM_IDS.forEach(id => { const f = document.getElementById(id); if (f && keep[id] !== undefined) f.value = keep[id]; });
+  if (keepSel !== null) { const b = document.querySelector(`#score button[data-s="${keepSel}"], #pass button[data-s="${keepSel}"]`); if (b) b.classList.add('on'); }
+  if (keepMatch !== null && document.getElementById('match')) document.getElementById('match').checked = keepMatch;
+  if (keepFhNew !== null && document.getElementById('fhnew')) document.getElementById('fhnew').checked = keepFhNew;
+  if (document.getElementById('vjcalc')) { const a = Number(($('#reach') || {}).value), b = Number(($('#fh') || {}).value); $('#vjcalc').textContent = a && b ? Math.round(a - b) : '—'; }
+  if (active && FORM_IDS.includes(active)) { const f = document.getElementById(active); if (f) f.focus({ preventScroll: true }); }
+}
+function drawInput() {
+  const el = $('#v-input'); const p = me();
+  if (!S.boot) { el.innerHTML = ''; return; }
+  if (!p) { el.innerHTML = '<div class="card empty">先に、上の「名前を選ぶ」から自分の名前を選んでください。</div>'; return; }
+  const th = thisMonthTheme();
+  const themeAxes = th ? [th.aAxis, th.bAxis].filter(Boolean).map(Number) : [];
+  if (S.axisFilter === 'theme' && !themeAxes.length) S.axisFilter = 'all';
+  const evs = S.boot.events.filter(e => S.axisFilter === 'all' ? true : S.axisFilter === 'theme' ? themeAxes.includes(e.axis) : e.axis === Number(S.axisFilter));
+  const axes = [...new Set(S.boot.events.map(e => e.axis))].sort((a, b) => a - b);
+  const e = ev(S.eid);
+  const date = S.inputVal.date || today();
+  const venueKey = S.inputVal.venue ?? (localStorage.getItem('phys_venue') || '');
+  const pairKey = S.inputVal.pair ?? (localStorage.getItem('phys_pair_' + S.pid) || '');
+  const res = S.lastResult;
+  el.innerHTML = `
+  ${res ? `<div class="card result"><div class="muted">保存しました</div><div class="big">${esc(res.name)} ${esc(res.v)}<small> ${esc(res.unit)}</small></div>${res.lines.map(x => `<div>${x}</div>`).join('')}</div>` : ''}
+  <div class="card">
+    <h2>種目を選ぶ</h2>
+    <div class="chips" id="axchips">
+      ${themeAxes.length ? `<button class="chip ${S.axisFilter === 'theme' ? 'on' : ''}" data-ax="theme">今月のテーマ</button>` : ''}
+      <button class="chip ${S.axisFilter === 'all' ? 'on' : ''}" data-ax="all">すべて</button>
+      ${axes.map(a => `<button class="chip ${String(S.axisFilter) === String(a) ? 'on' : ''}" data-ax="${a}">${a}.${esc((S.boot.events.find(x => x.axis === a) || {}).axisName || '')}</button>`).join('')}
+    </div>
+    <div class="grid">${evs.filter(x => x.id !== 'REACH').map(x => `<button class="ev ${x.id === S.eid ? 'on' : ''}" data-eid="${esc(x.id)}">${esc(x.name)}<small>${esc(x.type === 'pass' ? '合否' : x.type === 'score03' ? '0〜3' : x.unit)}${x.goalLine ? ' / 目標' + x.goalLine + x.unit : ''}</small></button>`).join('')}</div>
+  </div>
+  ${e ? inputForm(e, p, date, venueKey, pairKey) : ''}`;
+}
+
+function inputForm(e, p, date, venue, pair) {
+  const logs = myLogs(e.id).sort((a, b) => a[1].localeCompare(b[1]));
+  const last = logs[logs.length - 1]; const best = bestOf(e, logs);
+  const lastFH = myLogs('FH').sort((a, b) => a[1].localeCompare(b[1])).pop();
+  const scoreLabels = ['痛みあり', 'できない', '代償あり', '代償なし'];
+  let field = '';
+  if (e.type === 'num') {
+    field = `<label class="f">記録（${esc(e.unit)}）</label><input class="big" id="val" inputmode="decimal" autocomplete="off" placeholder="0${e.dec ? '.' + '0'.repeat(e.dec) : ''}">`;
+  } else if (e.type === 'jump') {
+    field = `<div class="row"><div><label class="f">指高（cm）</label><input id="fh" inputmode="decimal" value="${lastFH ? lastFH[4] : ''}"></div>
+      <div><label class="f">最高到達高（cm）</label><input id="reach" inputmode="decimal"></div></div>
+      <div class="toggle"><span class="muted">今日、指高も測った（指高も記録する）</span><label class="sw"><input type="checkbox" id="fhnew" ${lastFH ? '' : 'checked'}><span></span></label></div>
+      <div class="note">垂直跳び ＝ 最高到達高 − 指高　→　<b id="vjcalc" style="font-size:18px">—</b> cm</div>`;
+  } else if (e.type === 'score03') {
+    field = `<label class="f">判定</label><div class="scorebtn" id="score">${[0, 1, 2, 3].map(i => `<button data-s="${i}">${i}<small>${scoreLabels[i]}</small></button>`).join('')}</div>`;
+  } else if (e.type === 'pass') {
+    field = `<label class="f">結果</label><div class="seg" id="pass"><button data-s="1">合格</button><button data-s="0">不合格</button></div>`;
+  }
+  const others = players().filter(x => x.id !== S.pid);
+  return `<div class="card">
+    <h2>${esc(e.name)}</h2>
+    ${e.rule ? `<details><summary>測り方</summary><div class="note">${esc(e.rule)}</div></details>` : ''}
+    ${last ? `<div class="kpi" style="margin-top:10px"><div><span>前回</span><b>${fmtV(e, last[4])}</b></div><div><span>自己ベスト</span><b>${fmtV(e, best)}</b></div><div><span>回数</span><b>${logs.length}</b></div></div>` : ''}
+    ${field}
+    <label class="f">測定日</label><input type="date" id="date" value="${date}" max="${today()}">
+    <label class="f">確認（ペアで測った相手）</label>
+    <select id="pair"><option value="">ペアなし（コーチの確認を待つ）</option>${others.map(o => `<option value="${esc(o.id)}" ${o.id === pair ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>
+    <label class="f">会場${e.id === 'SEV' ? '（セブンティーンは必ず入力）' : ''}</label>
+    <input id="venue" list="venues" value="${esc(venue)}" placeholder="体育館の名前"><datalist id="venues">${(S.boot.venues || []).map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+    <div class="toggle"><span>試合週</span><label class="sw"><input type="checkbox" id="match" ${inMatchWeek(date) ? 'checked' : ''}><span></span></label></div>
+    <label class="f">メモ（任意）</label><input id="note" placeholder="例: 右足首に違和感">
+    <div id="formwarn"></div>
+    <button class="btn" id="save" style="margin-top:14px">保存する</button>
+  </div>`;
+}
+
+function readInput() {
+  const e = ev(S.eid); if (!e) throw new Error('種目を選んでください');
+  const date = $('#date').value; if (!date) throw new Error('測定日を入れてください');
+  const toNum = s => { const t = String(s || '').replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim(); return t === '' ? NaN : Number(t); };
+  const common = { pid: S.pid, date, pairId: $('#pair').value, venue: $('#venue').value.trim(), match: $('#match').checked, note: $('#note').value.trim() };
+  if (e.id === 'SEV' && !common.venue) throw new Error('セブンティーンは会場を入れてください（コート幅が違うため）');
+  const recs = [];
+  if (e.type === 'jump') {
+    const fh = toNum($('#fh').value), reach = toNum($('#reach').value);
+    if (isNaN(fh) || isNaN(reach)) throw new Error('指高と最高到達高を入れてください');
+    const vj = Math.round(reach - fh);
+    recs.push(Object.assign({}, common, { eid: 'VJ', value: vj, note: ('到達高' + reach + '/指高' + fh + ' ' + common.note).trim() }));
+    if (ev('REACH')) recs.push(Object.assign({}, common, { eid: 'REACH', value: reach }));
+    if ($('#fhnew').checked && ev('FH')) recs.push(Object.assign({}, common, { eid: 'FH', value: fh }));
+    return { e, recs, main: vj };
+  }
+  let v;
+  if (e.type === 'num') v = toNum($('#val').value);
+  else { const on = $('#score .on, #pass .on'); v = on ? Number(on.dataset.s) : NaN; }
+  if (isNaN(v)) throw new Error('記録を入れてください');
+  if (e.min != null && v < e.min) throw new Error(`${e.min}${e.unit}より小さい値です。桁を確認してください`);
+  if (e.max != null && v > e.max) throw new Error(`${e.max}${e.unit}より大きい値です。桁を確認してください`);
+  recs.push(Object.assign({}, common, { eid: e.id, value: v }));
+  return { e, recs, main: v };
+}
+
+function resultLines(e, v, prevLogs) {
+  const lines = []; const p = me();
+  const prevBest = bestOf(e, prevLogs);
+  const last = prevLogs.slice().sort((a, b) => a[1].localeCompare(b[1])).pop();
+  if (e.type === 'num' || e.type === 'jump') {
+    if (last) { const d = v - last[4]; const good = e.better === 'low' ? d < 0 : d > 0; lines.push(`前回より <b class="${good ? 'ok' : ''}">${d > 0 ? '+' : ''}${d.toFixed(e.dec)}${esc(e.unit)}</b>`); }
+    if (prevBest !== null && better(e, v, prevBest)) lines.push('<b class="ok">自己ベスト更新！</b>');
+    if (e.goalLine != null) { const d = v - e.goalLine; lines.push(e.better === 'low' ? (d <= 0 ? `<b class="ok">目標 ${e.goalLine}${esc(e.unit)} 達成！</b>` : `目標 ${e.goalLine}${esc(e.unit)} まで あと <b>${d.toFixed(e.dec)}${esc(e.unit)}</b>`) : (d >= 0 ? `<b class="ok">目標達成！</b>` : `目標まで あと <b>${(-d).toFixed(e.dec)}${esc(e.unit)}</b>`)); }
+    const goal = (S.boot.goals[S.pid] || {})[e.id]; const t = target(e.id, p.div);
+    if (goal && t) { const key = { 'ベース': 'base', '標準': 'std', 'トップ': 'top' }[goal]; const tv = t[key]; if (tv != null) { const gap = e.better === 'low' ? v - tv : tv - v; lines.push(gap <= 0 ? `<b class="ok">目指す段階「${goal}」に到達！</b>` : `「${goal}」まで あと <b>${gap.toFixed(e.dec)}${esc(e.unit)}</b>`); } }
+  }
+  if (e.type === 'score03' && v === 0) lines.push('<span style="color:var(--bad);font-weight:700">痛みがある場合は、必ずコーチに伝えてください</span>');
+  return lines;
+}
+
+async function saveInput() {
+  if (S.saving) return;
+  let data; try { data = readInput(); } catch (err) { $('#formwarn').innerHTML = `<div class="warn">${esc(err.message)}</div>`; return; }
+  const { e, recs, main } = data;
+  const prevLogs = myLogs(e.id === 'VJ' ? 'VJ' : e.id);
+  localStorage.setItem('phys_venue', recs[0].venue);
+  localStorage.setItem('phys_pair_' + S.pid, recs[0].pairId);
+  S.saving = true; $('#save').disabled = true; $('#save').textContent = '保存中…';
+  const payload = { records: recs };
+  const after = () => {
+    S.lastResult = { name: e.name, v: e.type === 'pass' ? (main ? '合格' : '不合格') : Number(main).toFixed(e.dec), unit: unitOf(e), lines: resultLines(e, main, prevLogs) };
+    S.inputVal.date = recs[0].date; S.inputVal.venue = recs[0].venue; S.inputVal.pair = recs[0].pairId;
+    S.saving = false; renderInput(true); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  try {
+    const r = await api('addLogs', payload);
+    if (!r.ok) { S.saving = false; $('#save').disabled = false; $('#save').textContent = '保存する'; $('#formwarn').innerHTML = `<div class="warn">${esc(r.error)}</div>`; return; }
+    r.saved.forEach(s => S.boot.logs.push([s.id, s.date, s.pid, s.eid, s.value, s.confirmed ? 1 : 0, s.ctype, recs[0].match ? 1 : 0, recs[0].venue, s.stage, '', recs[0].pairId ? pname(recs[0].pairId) : '']));
+    after(); toast('保存しました'); refreshBoot();
+  } catch (err) {
+    pending.push({ action: 'addLogs', payload });
+    recs.forEach(rc => S.boot.logs.push(['local-' + Math.random(), rc.date, rc.pid, rc.eid, Number(rc.value), rc.pairId ? 1 : 0, rc.pairId ? 'ペア' : '', rc.match ? 1 : 0, rc.venue, '', '', '']));
+    after(); toast('電波がないため端末に保存しました。あとで自動で送ります', 4000);
+  }
+}
+
+/* ---------- グラフ ---------- */
+function renderGraph() {
+  const el = $('#v-graph'); const p = me();
+  if (!S.boot || !p) { el.innerHTML = '<div class="card empty">上の「名前を選ぶ」から、自分の名前を選んでください。</div>'; return; }
+  const withData = S.boot.events.filter(e => myLogs(e.id).length);
+  if (!S.gEid || !ev(S.gEid)) S.gEid = withData.length ? withData[0].id : S.boot.events[0].id;
+  const e = ev(S.gEid);
+  const logs = myLogs(e.id).sort((a, b) => a[1].localeCompare(b[1]));
+  const t = target(e.id, p.div);
+  const goal = (S.boot.goals[S.pid] || {})[e.id] || '';
+  const lines = [];
+  if (t) { if (t.base != null) lines.push({ label: 'ベース', y: t.base }); if (t.std != null) lines.push({ label: '標準', y: t.std }); if (t.top != null) lines.push({ label: 'トップ', y: t.top }); }
+  if (e.goalLine != null) lines.push({ label: '目標', y: e.goalLine });
+  const best = bestOf(e, logs); const first = logs[0]; const last = logs[logs.length - 1];
+  const opt = x => `<option value="${esc(x.id)}" ${x.id === e.id ? 'selected' : ''}>${esc(x.name)}</option>`;
+  let gapHtml = '';
+  if (goal && t) {
+    const key = { 'ベース': 'base', '標準': 'std', 'トップ': 'top' }[goal]; const tv = t[key];
+    if (tv == null) gapHtml = `<div class="note">「${goal}」の基準値はまだ決まっていません（1年目の記録から決めます）</div>`;
+    else if (best != null) { const gap = e.better === 'low' ? best - tv : tv - best; gapHtml = `<div class="note">「${goal}」${tv}${esc(e.unit)} まで：${gap <= 0 ? '<b class="ok">到達！次の段階を選ぼう</b>' : `あと <b>${gap.toFixed(e.dec)}${esc(e.unit)}</b>`}</div>`; }
+  }
+  el.innerHTML = `
+  <div class="card">
+    <select id="gsel">${withData.length ? `<optgroup label="記録がある種目">${withData.map(opt).join('')}</optgroup>` : ''}<optgroup label="すべての種目">${S.boot.events.filter(x => !withData.includes(x)).map(opt).join('')}</optgroup></select>
+  </div>
+  <div class="card">
+    <h2>${esc(e.name)} <span class="muted">${e.better === 'low' ? '（小さいほど良い）' : ''}</span></h2>
+    ${e.type === 'pass' ? passSummary(logs) : chart({ pts: logs.map(l => ({ t: new Date(l[1] + 'T12:00:00').getTime(), y: l[4], conf: l[5] })), lines, invert: e.better === 'low', dec: e.dec })}
+    <div class="muted" style="margin-top:4px">● 確認済み　○ 未確認${t && (!t.baseFixed || !t.stdFixed || !t.topFixed) && lines.length ? '　点線の基準は暫定値' : ''}</div>
+    ${logs.length && e.type !== 'pass' ? `<div class="kpi" style="margin-top:12px"><div><span>最新</span><b>${fmtV(e, last[4])}</b></div><div><span>自己ベスト</span><b>${fmtV(e, best)}</b></div><div><span>最初から</span><b>${logs.length > 1 ? ((last[4] - first[4] > 0 ? '+' : '') + (last[4] - first[4]).toFixed(e.dec)) : '—'}</b></div></div>` : ''}
+    ${e.goalLine != null && last ? `<div class="note">${e.goalLine}${esc(e.unit)}との差：<b>${(last[4] - e.goalLine > 0 ? '+' : '') + (last[4] - e.goalLine).toFixed(e.dec)}${esc(e.unit)}</b>（最新）</div>` : ''}
+  </div>
+  ${t && e.type !== 'pass' ? `<div class="card"><h2>次に目指す段階を自分で選ぶ</h2>
+    <div class="seg" id="goalseg">${['ベース', '標準', 'トップ'].map(g => `<button data-g="${g}" class="${goal === g ? 'on' : ''}">${g}<br><small>${t[{ 'ベース': 'base', '標準': 'std', 'トップ': 'top' }[g]] ?? '未定'}</small></button>`).join('')}</div>
+    ${gapHtml}</div>` : ''}
+  ${logs.length ? `<div class="card"><h2>記録一覧</h2><table class="t"><tr><th>日付</th><th>記録</th><th>確認</th><th>発育段階</th></tr>
+    ${logs.slice().reverse().map(l => `<tr><td>${md(l[1])}${l[7] ? ' <span class="muted">試合週</span>' : ''}</td><td><b>${fmtV(e, l[4])}</b></td><td>${l[5] ? esc(l[6] || '済') : '<span class="wait">未</span>'}</td><td>${l[9] ? stageBadge(l[9]) : '<span class="muted">—</span>'}</td></tr>`).join('')}</table></div>` : ''}`;
+}
+function passSummary(logs) {
+  if (!logs.length) return '<div class="empty">まだ記録がありません</div>';
+  const ok = logs.filter(l => l[4] >= 1).length;
+  return `<div class="kpi"><div><span>合格</span><b>${ok}</b></div><div><span>不合格</span><b>${logs.length - ok}</b></div><div><span>最新</span><b>${logs[logs.length - 1][4] >= 1 ? '合格' : '不合格'}</b></div></div>`;
+}
+
+/* ---------- みんな ---------- */
+function renderAll() {
+  renderWho();
+  renderHome(); if (S.view === 'input') renderInput(); if (S.view === 'graph') renderGraph(); if (S.view === 'all') renderEveryone(); if (S.view === 'body') renderBody(); if (S.view === 'dob') renderDob();
+  renderSync();
+}
+function renderEveryone() {
+  const el = $('#v-all');
+  if (!S.boot) { el.innerHTML = ''; return; }
+  if (!S.aEid || !ev(S.aEid)) S.aEid = (S.boot.events.find(e => e.id === 'SP20') || S.boot.events[0]).id;
+  const e = ev(S.aEid);
+  let list = players(); if (S.aDiv !== 'all') list = list.filter(p => p.div === S.aDiv);
+  const all = S.boot.logs.filter(l => l[3] === e.id);
+  el.innerHTML = `
+  <div class="card">
+    <select id="asel">${S.boot.events.map(x => `<option value="${esc(x.id)}" ${x.id === e.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+    <div class="chips" style="margin-top:8px">${[['all', '全員'], ['小学生', '小学生'], ['中学生', '中学生']].map(([k, n]) => `<button class="chip ${S.aDiv === k ? 'on' : ''}" data-div="${k}">${n}</button>`).join('')}</div>
+    <div class="note">並びは名前順です。発育段階（PHV前・中・後）で、同じ数値でも意味が変わります。自分の前回と比べるのがいちばん大事。</div>
+  </div>
+  <div class="card"><ul class="list">
+    ${list.map(p => { const L = all.filter(l => l[2] === p.id).sort((a, b) => a[1].localeCompare(b[1])); const last = L[L.length - 1]; const best = bestOf(e, L); return `
+      <li class="${p.id === S.pid ? 'me' : ''}"><div class="main"><div style="font-weight:${p.id === S.pid ? 800 : 500}">${esc(p.name)}</div><div class="muted">${esc(p.grade)} ${stageBadge(p.stage)}</div></div>
+      <div style="text-align:right"><div class="v">${last ? fmtV(e, last[4]) : '—'}<small> ${last ? esc(unitOf(e)) : ''}</small></div>${L.length > 1 && e.type !== 'pass' ? `<div class="muted">ベスト ${fmtV(e, best)}</div>` : ''}</div></li>`; }).join('')}
+  </ul></div>`;
+}
+
+/* ---------- 身長・成長 ---------- */
+async function loadBody(force) {
+  if (!S.pid) return;
+  if (S.body[S.pid] && !force) return;
+  try { const r = await api('getBody', { pid: S.pid }); if (r.ok) { S.body[S.pid] = r; if (S.view === 'body') renderBody(); } }
+  catch (e) { toast('通信できませんでした'); }
+}
+const BODY_IDS = ['bdate', 'bh', 'bw', 'bs1', 'bs2', 'bm'];
+function renderBody(reset) {
+  const keep = {};
+  if (!reset) BODY_IDS.forEach(id => { const f = document.getElementById(id); if (f) keep[id] = f.value; });
+  const keepPid = renderBody._pid; renderBody._pid = S.pid;
+  drawBody();
+  if (reset || keepPid !== S.pid) return;
+  BODY_IDS.forEach(id => { const f = document.getElementById(id); if (f && keep[id] !== undefined) f.value = keep[id]; });
+}
+function drawBody() {
+  const el = $('#v-body'); const p = me();
+  if (!S.boot || !p) { el.innerHTML = '<div class="card empty">上の「名前を選ぶ」から、自分の名前を選んでください。</div>'; return; }
+  const b = S.body[S.pid];
+  const list = b ? b.body : []; const last = list[list.length - 1];
+  const others = players().filter(x => x.id !== S.pid);
+  const v = x => x == null ? '—' : x.toFixed(1);
+  el.innerHTML = `
+  <div class="card">
+    <h2>今の成長</h2>
+    ${!b ? '<div class="empty">読み込み中…</div>' : !list.length ? '<div class="empty">まだ身体測定の記録がありません</div>' : `
+    <div class="row" style="margin-bottom:10px"><div><span class="muted">発育段階（目安）</span><div>${stageBadge(last.stage)}</div></div><div style="text-align:right"><span class="muted">${md(last.date)} 測定</span><div style="font-size:18px;font-weight:800">${last.h}cm / ${last.w}kg</div></div></div>
+    <div class="kpi"><div><span>前回から</span><b>${v(last.vPrev)}</b><span>cm/年</span></div><div><span>3か月</span><b>${v(last.v3)}</b><span>cm/年</span></div><div><span>6か月</span><b>${v(last.v6)}</b><span>cm/年</span></div></div>
+    <div class="note">1年あたりに直した身長の伸びです。月ごとの値はぶれやすいので、3か月・6か月の値を見てください。身長が一番伸びる時期（PHV）は1年に7〜9cmほど伸びます。</div>`}
+    ${b && !b.hasDob ? `<div class="warn">生年月日が未登録のため、発育段階が出ません。${S.boot.mine && S.boot.mine.includes(S.pid) ? '<button class="btn sm sub" data-go="dob" style="margin-left:6px">生年月日を設定</button>' : 'LINEのマイページから設定してください。'}</div>` : ''}
+  </div>
+  ${list.length > 1 ? `<div class="card"><h2>身長の推移</h2>${chart({ pts: list.map(x => ({ t: new Date(x.date + 'T12:00:00').getTime(), y: x.h, conf: true })), dec: 1 })}</div>` : ''}
+  <div class="card">
+    <h2>身体測定を記録する（月1回）</h2>
+    <details><summary>座高の測り方</summary><div class="note">高さの分かる台に座り、背中を壁につけ、膝は90度。床から頭のてっぺんまでを測り、台の高さを引く。1人2回測る。2回の値が大きく離れたときだけ測り直す。</div></details>
+    <label class="f">測定日</label><input type="date" id="bdate" value="${today()}" max="${today()}">
+    <div class="row"><div><label class="f">身長（cm）</label><input id="bh" inputmode="decimal"></div><div><label class="f">体重（kg）</label><input id="bw" inputmode="decimal"></div></div>
+    <div class="row"><div><label class="f">座高 1回目（cm）</label><input id="bs1" inputmode="decimal"></div><div><label class="f">座高 2回目（cm）</label><input id="bs2" inputmode="decimal"></div></div>
+    <label class="f">測ってくれた人（ペア）</label>
+    <select id="bm"><option value="">選ばない</option>${others.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select>
+    <div id="bwarn"></div>
+    <button class="btn" id="bsave" style="margin-top:14px">保存する</button>
+  </div>
+  ${list.length ? `<div class="card"><h2>これまでの記録</h2><table class="t"><tr><th>日付</th><th>身長</th><th>体重</th><th>座高</th><th></th></tr>
+    ${list.slice().reverse().map(x => `<tr><td>${md(x.date)}</td><td>${x.h}</td><td>${x.w}</td><td>${x.sit ?? '—'}</td><td><button class="btn sm sub" data-bcancel="${esc(x.id)}">取消</button></td></tr>`).join('')}</table>
+    <div class="muted" style="margin-top:6px">発育段階は計算による目安です。特に小学生は誤差が大きくなります。</div></div>` : ''}`;
+}
+async function saveBody() {
+  const n = id => { const t = $(id).value.replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim(); return t === '' ? null : Number(t); };
+  const h = n('#bh'), w = n('#bw'), s1 = n('#bs1'), s2 = n('#bs2');
+  const warn = m => { $('#bwarn').innerHTML = `<div class="warn">${esc(m)}</div>`; };
+  if (h == null || w == null) return warn('身長と体重を入れてください');
+  if (h < 100 || h > 220) return warn('身長の桁を確認してください');
+  if (w < 15 || w > 150) return warn('体重の桁を確認してください');
+  if (s1 != null && s2 != null && Math.abs(s1 - s2) > 1.0 && !confirm('座高の1回目と2回目が1cm以上ちがいます。測り直さずに保存しますか？')) return;
+  $('#bsave').disabled = true; $('#bsave').textContent = '保存中…';
+  try {
+    const r = await api('addBody', { pid: S.pid, date: $('#bdate').value, height: h, weight: w, sit1: s1, sit2: s2, measurerId: $('#bm').value });
+    if (!r.ok) { warn(r.error); $('#bsave').disabled = false; $('#bsave').textContent = '保存する'; return; }
+    S.body[S.pid] = r; toast('保存しました'); renderBody(true); refreshBoot();
+  } catch (e) { warn('通信できませんでした。電波の良い場所でもう一度保存してください'); $('#bsave').disabled = false; $('#bsave').textContent = '保存する'; }
+}
+
+/* ---------- 生年月日の設定（LINEに紐づく選手だけ） ---------- */
+async function loadMine() {
+  if (!S.line.linked) { renderDob(); return; }
+  try { const r = await api('getMine'); if (r.ok) { S.mine = r.players; renderDob(); } else toast(r.error); }
+  catch (e) { toast('通信できませんでした'); }
+}
+function renderDob() {
+  const el = $('#v-dob');
+  if (!S.line.linked) { el.innerHTML = `<div class="card empty">${S.line.error ? esc(S.line.error) : '生年月日の設定は、公式LINEのマイページから開いてください。'}</div>`; return; }
+  if (!S.mine) { el.innerHTML = '<div class="card empty">読み込み中…</div>'; return; }
+  if (!S.mine.length) { el.innerHTML = '<div class="card empty">フィジカル記録と発育段階の判定は、クラブ生・スクール生のみ利用できます。<br>このLINEには対象の選手が登録されていません。</div>'; return; }
+  el.innerHTML = `
+  <div class="card"><h2>生年月日の設定</h2>
+    <div class="muted">発育段階（PHV前・中・後）の計算に使います。生年月日は、ほかの選手には表示されません。</div></div>
+  ${S.mine.map(m => `<div class="card">
+    <div style="font-size:17px;font-weight:800">${esc(m.name)} <span class="muted">${esc(m.grade)}・${esc(m.kubun || '')}</span></div>
+    <label class="f">生年月日</label><input type="date" id="dob_${esc(m.id)}" value="${esc(m.dob)}" max="${today()}">
+    <div id="dobmsg_${esc(m.id)}">${m.dob ? '<div class="note">設定済みです。間違っていた場合は直して保存してください。</div>' : ''}</div>
+    <button class="btn" data-dob="${esc(m.id)}" style="margin-top:12px">${m.dob ? '変更する' : '保存する'}</button>
+  </div>`).join('')}
+  <button class="btn sub" data-go="home">フィジカル記録へ</button>`;
+}
+async function saveDob(pid, btn) {
+  const v = $('#dob_' + pid).value;
+  const msg = $('#dobmsg_' + pid);
+  if (!v) { msg.innerHTML = '<div class="warn">生年月日を入れてください</div>'; return; }
+  btn.disabled = true; btn.textContent = '保存中…';
+  try {
+    const r = await api('setDob', { pid, dob: v });
+    if (!r.ok) { msg.innerHTML = `<div class="warn">${esc(r.error)}</div>`; btn.disabled = false; btn.textContent = '保存する'; return; }
+    S.mine = r.players; delete S.body[pid];
+    if (!S.pid) { S.pid = pid; localStorage.setItem('phys_pid', pid); }
+    renderDob(); toast('保存しました'); refreshBoot();
+  } catch (e) { msg.innerHTML = '<div class="warn">通信できませんでした</div>'; btn.disabled = false; btn.textContent = '保存する'; }
+}
+
+/* ---------- 名前選択 ---------- */
+function renderWho() {
+  const sel = $('#who');
+  const opts = '<option value="">名前を選ぶ</option>' + players().map(p => `<option value="${esc(p.id)}" ${p.id === S.pid ? 'selected' : ''}>${esc(p.name)}（${esc(p.grade)}）</option>`).join('');
+  if (sel.innerHTML !== opts) sel.innerHTML = opts;
+  sel.value = S.pid;
+}
+
+/* ---------- 画面切替とイベント ---------- */
+function go(v) {
+  S.view = v;
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v !== 'input') S.lastResult = null;
+  if (v === 'input') renderInput(); if (v === 'graph') renderGraph(); if (v === 'all') renderEveryone(); if (v === 'home') renderHome();
+  if (v === 'body') { renderBody(); loadBody(); }
+  if (v === 'dob') { renderDob(); loadMine(); }
+  window.scrollTo(0, 0);
+}
+document.getElementById('nav').addEventListener('click', ev_ => { const b = ev_.target.closest('button'); if (b) go(b.dataset.v); });
+$('#who').addEventListener('change', e => {
+  S.pid = e.target.value; localStorage.setItem('phys_pid', S.pid); S.eid = ''; S.lastResult = null; S.inputVal = {};
+  renderAll(); if (S.view === 'body') loadBody();
+});
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.go) return go(t.dataset.go);
+  if (t.id === 'retry') return pending.flush();
+  if (t.dataset.ax) { S.axisFilter = t.dataset.ax; return renderInput(); }
+  if (t.dataset.eid) { keepInputState(); S.eid = t.dataset.eid; S.lastResult = null; renderInput(true); setTimeout(() => { const f = $('#val') || $('#reach'); const card = $('#v-input .card:last-child'); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (f) f.focus({ preventScroll: true }); }, 50); return; }
+  if (t.closest('#score') || t.closest('#pass')) { t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); return; }
+  if (t.id === 'save') return saveInput();
+  if (t.id === 'bsave') return saveBody();
+  if (t.dataset.dob) return saveDob(t.dataset.dob, t);
+  if (t.dataset.div) { S.aDiv = t.dataset.div; return renderEveryone(); }
+  if (t.dataset.g) {
+    const g = t.classList.contains('on') ? '' : t.dataset.g;
+    S.boot.goals[S.pid] = S.boot.goals[S.pid] || {}; S.boot.goals[S.pid][S.gEid] = g; renderGraph();
+    try { const r = await api('setGoal', { pid: S.pid, eid: S.gEid, stage: g }); if (!r.ok) toast(r.error); else toast(g ? '「' + g + '」を目指す段階にしました' : '選択を外しました'); } catch (er) { toast('通信できませんでした'); }
+    return;
+  }
+  if (t.dataset.cancel) {
+    const id = t.dataset.cancel; if (!confirm('この記録を取り消しますか？')) return;
+    if (id.startsWith('local-')) { toast('未送信の記録は、送信後に取り消してください'); return; }
+    try { const r = await api('cancelLog', { id, pid: S.pid }); if (!r.ok) return toast(r.error); S.boot.logs = S.boot.logs.filter(l => l[0] !== id); renderAll(); toast('取り消しました'); refreshBoot(); } catch (er) { toast('通信できませんでした'); }
+    return;
+  }
+  if (t.dataset.bcancel) {
+    if (!confirm('この身体測定を取り消しますか？')) return;
+    try { const r = await api('cancelBody', { id: t.dataset.bcancel, pid: S.pid }); if (!r.ok) return toast(r.error); S.body[S.pid] = r; renderBody(); toast('取り消しました'); refreshBoot(); } catch (er) { toast('通信できませんでした'); }
+  }
+});
+function keepInputState() { const d = $('#date'), v = $('#venue'), pr = $('#pair'); if (d) S.inputVal.date = d.value; if (v) S.inputVal.venue = v.value; if (pr) S.inputVal.pair = pr.value; }
+document.addEventListener('change', e => {
+  if (e.target.id === 'gsel') { S.gEid = e.target.value; localStorage.setItem('phys_geid', S.gEid); renderGraph(); }
+  if (e.target.id === 'asel') { S.aEid = e.target.value; localStorage.setItem('phys_aeid', S.aEid); renderEveryone(); }
+  if (e.target.id === 'date') { const m = $('#match'); if (m) m.checked = inMatchWeek(e.target.value); S.inputVal.date = e.target.value; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'fh' || e.target.id === 'reach') {
+    const a = Number($('#reach').value), b = Number($('#fh').value);
+    $('#vjcalc').textContent = a && b ? Math.round(a - b) : '—';
+  }
+});
+window.addEventListener('online', () => pending.flush());
+
+/* ---------- 起動 ---------- */
+// LINEの本人確認（index.html から受け取ったIDトークン → セッション）
+const SESSION_MS = 5.5 * 3600 * 1000;
+async function initLine() {
+  let idToken = '';
+  try { idToken = sessionStorage.getItem('phys_idtoken') || ''; sessionStorage.removeItem('phys_idtoken'); } catch (e) { }
+  if (idToken) {
+    try {
+      const r = await api('lineLogin', { idToken });
+      if (r.ok) {
+        S.session = r.session; S.line = { linked: true, name: r.lineName }; S.mine = r.players;
+        localStorage.setItem('phys_session', JSON.stringify({ s: r.session, n: r.lineName, t: Date.now() }));
+        if (r.players.length === 1 && !r.players.some(x => x.id === S.pid)) { S.pid = r.players[0].id; localStorage.setItem('phys_pid', S.pid); }
+        return;
+      }
+      S.line = { linked: false, name: '', error: r.error };
+    } catch (e) { S.line = { linked: false, name: '', error: '通信できませんでした。マイページから開き直してください' }; }
+    localStorage.removeItem('phys_session');
+    return;
+  }
+  // 少し前にマイページから開いていれば、そのセッションを使う
+  try {
+    const c = JSON.parse(localStorage.getItem('phys_session') || 'null');
+    if (c && c.s && Date.now() - c.t < SESSION_MS) { S.session = c.s; S.line = { linked: true, name: c.n }; }
+    else localStorage.removeItem('phys_session');
+  } catch (e) { }
+}
+(async function start() {
+  try { const c = JSON.parse(localStorage.getItem('phys_boot') || 'null'); if (c && c.ok) { S.boot = c; renderAll(); } } catch (e) { }
+  if (!S.boot) renderHome();
+  if (!/^https:\/\/script\.google\.com\//.test(CONFIG.GAS_URL)) { $('#v-home').innerHTML = '<div class="card warn">CONFIG.GAS_URL が未設定です。physical.html の上の方にある GAS_URL に、GASのウェブアプリURLを貼ってください。</div>'; return; }
+  await initLine();
+  const startView = new URLSearchParams(location.search).get('view');
+  await refreshBoot();
+  if (['input', 'graph', 'all', 'body', 'dob'].includes(startView)) go(startView);
+  pending.flush();
+})();
+</script>
+</body>
+</html>
