@@ -182,6 +182,9 @@ function players() { return S.boot ? S.boot.players : []; }
 function me() { return players().find(p => p.id === S.pid) || null; }
 function ev(id) { return S.boot ? S.boot.events.find(e => e.id === id) : null; }
 function pname(id) { const p = players().find(x => x.id === id); return p ? p.name : ''; }
+// 確認・測った人は、個人名ではなく種類だけを選ぶ
+const WHO_TYPES = ['ペア', 'コーチ', '保護者'];
+function whoOptions(none, cur) { return `<option value="">${none}</option>` + WHO_TYPES.map(t => `<option value="${t}" ${t === cur ? 'selected' : ''}>${t}</option>`).join(''); }
 function myLogs(eid) { return (S.boot ? S.boot.logs : []).filter(l => l[2] === S.pid && (!eid || l[3] === eid)); }
 function fmtV(e, v) { if (v == null || v === '') return '—'; if (e.type === 'pass') return Number(v) >= 1 ? '合格' : '不合格'; return Number(v).toFixed(e.dec) + (e.unit === '判定' || e.unit === '点' ? '' : ''); }
 function unitOf(e) { return e.type === 'pass' ? '' : (e.unit === '判定' ? '' : e.unit); }
@@ -339,15 +342,14 @@ function inputForm(e, p, date, venue, pair) {
   } else if (e.type === 'pass') {
     field = `<label class="f">結果</label><div class="seg" id="pass"><button data-s="1">合格</button><button data-s="0">不合格</button></div>`;
   }
-  const others = players().filter(x => x.id !== S.pid);
   return `<div class="card">
     <h2>${esc(e.name)}</h2>
     ${e.rule ? `<details><summary>測り方</summary><div class="note">${esc(e.rule)}</div></details>` : ''}
     ${last ? `<div class="kpi" style="margin-top:10px"><div><span>前回</span><b>${fmtV(e, last[4])}</b></div><div><span>自己ベスト</span><b>${fmtV(e, best)}</b></div><div><span>回数</span><b>${logs.length}</b></div></div>` : ''}
     ${field}
     <label class="f">測定日</label><input type="date" id="date" value="${date}" max="${today()}">
-    <label class="f">確認（ペアで測った相手）</label>
-    <select id="pair"><option value="">ペアなし（コーチの確認を待つ）</option>${others.map(o => `<option value="${esc(o.id)}" ${o.id === pair ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>
+    <label class="f">一緒に確認した人</label>
+    <select id="pair">${whoOptions('選ばない（あとでコーチが確認）', pair)}</select>
     <label class="f">会場${e.id === 'SEV' ? '（セブンティーンは必ず入力）' : ''}</label>
     <input id="venue" list="venues" value="${esc(venue)}" placeholder="体育館の名前"><datalist id="venues">${(S.boot.venues || []).map(v => `<option value="${esc(v)}">`).join('')}</datalist>
     <div class="toggle"><span>試合週</span><label class="sw"><input type="checkbox" id="match" ${inMatchWeek(date) ? 'checked' : ''}><span></span></label></div>
@@ -361,7 +363,7 @@ function readInput() {
   const e = ev(S.eid); if (!e) throw new Error('種目を選んでください');
   const date = $('#date').value; if (!date) throw new Error('測定日を入れてください');
   const toNum = s => { const t = String(s || '').replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim(); return t === '' ? NaN : Number(t); };
-  const common = { pid: S.pid, date, pairId: $('#pair').value, venue: $('#venue').value.trim(), match: $('#match').checked, note: $('#note').value.trim() };
+  const common = { pid: S.pid, date, confirmBy: $('#pair').value, venue: $('#venue').value.trim(), match: $('#match').checked, note: $('#note').value.trim() };
   if (e.id === 'SEV' && !common.venue) throw new Error('セブンティーンは会場を入れてください（コート幅が違うため）');
   const recs = [];
   if (e.type === 'jump') {
@@ -404,22 +406,22 @@ async function saveInput() {
   const { e, recs, main } = data;
   const prevLogs = myLogs(e.id === 'VJ' ? 'VJ' : e.id);
   localStorage.setItem('phys_venue', recs[0].venue);
-  localStorage.setItem('phys_pair_' + S.pid, recs[0].pairId);
+  localStorage.setItem('phys_pair_' + S.pid, recs[0].confirmBy);
   S.saving = true; $('#save').disabled = true; $('#save').textContent = '保存中…';
   const payload = { records: recs };
   const after = () => {
     S.lastResult = { name: e.name, v: e.type === 'pass' ? (main ? '合格' : '不合格') : Number(main).toFixed(e.dec), unit: unitOf(e), lines: resultLines(e, main, prevLogs) };
-    S.inputVal.date = recs[0].date; S.inputVal.venue = recs[0].venue; S.inputVal.pair = recs[0].pairId;
+    S.inputVal.date = recs[0].date; S.inputVal.venue = recs[0].venue; S.inputVal.pair = recs[0].confirmBy;
     S.saving = false; renderInput(true); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   try {
     const r = await api('addLogs', payload);
     if (!r.ok) { S.saving = false; $('#save').disabled = false; $('#save').textContent = '保存する'; $('#formwarn').innerHTML = `<div class="warn">${esc(r.error)}</div>`; return; }
-    r.saved.forEach(s => S.boot.logs.push([s.id, s.date, s.pid, s.eid, s.value, s.confirmed ? 1 : 0, s.ctype, recs[0].match ? 1 : 0, recs[0].venue, s.stage, '', recs[0].pairId ? pname(recs[0].pairId) : '']));
+    r.saved.forEach(s => S.boot.logs.push([s.id, s.date, s.pid, s.eid, s.value, s.confirmed ? 1 : 0, s.ctype, recs[0].match ? 1 : 0, recs[0].venue, s.stage, '', '']));
     after(); toast('保存しました'); refreshBoot();
   } catch (err) {
     pending.push({ action: 'addLogs', payload });
-    recs.forEach(rc => S.boot.logs.push(['local-' + Math.random(), rc.date, rc.pid, rc.eid, Number(rc.value), rc.pairId ? 1 : 0, rc.pairId ? 'ペア' : '', rc.match ? 1 : 0, rc.venue, '', '', '']));
+    recs.forEach(rc => S.boot.logs.push(['local-' + Math.random(), rc.date, rc.pid, rc.eid, Number(rc.value), rc.confirmBy ? 1 : 0, rc.confirmBy || '', rc.match ? 1 : 0, rc.venue, '', '', '']));
     after(); toast('電波がないため端末に保存しました。あとで自動で送ります', 4000);
   }
 }
@@ -515,7 +517,6 @@ function drawBody() {
   if (!S.boot || !p) { el.innerHTML = '<div class="card empty">上の「名前を選ぶ」から、自分の名前を選んでください。</div>'; return; }
   const b = S.body[S.pid];
   const list = b ? b.body : []; const last = list[list.length - 1];
-  const others = players().filter(x => x.id !== S.pid);
   const v = x => x == null ? '—' : x.toFixed(1);
   el.innerHTML = `
   <div class="card">
@@ -533,8 +534,8 @@ function drawBody() {
     <label class="f">測定日</label><input type="date" id="bdate" value="${today()}" max="${today()}">
     <div class="row"><div><label class="f">身長（cm）</label><input id="bh" inputmode="decimal"></div><div><label class="f">体重（kg）</label><input id="bw" inputmode="decimal"></div></div>
     <div class="row"><div><label class="f">座高 1回目（cm）</label><input id="bs1" inputmode="decimal"></div><div><label class="f">座高 2回目（cm）</label><input id="bs2" inputmode="decimal"></div></div>
-    <label class="f">測ってくれた人（ペア）</label>
-    <select id="bm"><option value="">選ばない</option>${others.map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select>
+    <label class="f">測ってくれた人</label>
+    <select id="bm">${whoOptions('選ばない', '')}</select>
     <div id="bwarn"></div>
     <button class="btn" id="bsave" style="margin-top:14px">保存する</button>
   </div>
@@ -552,7 +553,7 @@ async function saveBody() {
   if (s1 != null && s2 != null && Math.abs(s1 - s2) > 1.0 && !confirm('座高の1回目と2回目が1cm以上ちがいます。測り直さずに保存しますか？')) return;
   $('#bsave').disabled = true; $('#bsave').textContent = '保存中…';
   try {
-    const r = await api('addBody', { pid: S.pid, date: $('#bdate').value, height: h, weight: w, sit1: s1, sit2: s2, measurerId: $('#bm').value });
+    const r = await api('addBody', { pid: S.pid, date: $('#bdate').value, height: h, weight: w, sit1: s1, sit2: s2, measuredBy: $('#bm').value });
     if (!r.ok) { warn(r.error); $('#bsave').disabled = false; $('#bsave').textContent = '保存する'; return; }
     S.body[S.pid] = r; toast('保存しました'); renderBody(true); refreshBoot();
   } catch (e) { warn('通信できませんでした。電波の良い場所でもう一度保存してください'); $('#bsave').disabled = false; $('#bsave').textContent = '保存する'; }
