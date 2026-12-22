@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4d36">
+<meta name="robots" content="noindex, nofollow">
+<title>053academy 成長の記録</title>
+<style>
+  :root {
+    --green:#2f4d36; --green-deep:#213a28; --green-soft:#edf3eb;
+    --beige:#c9aa83; --beige-soft:#f7f0e7;
+    --bg:#f7f7f2; --card:#ffffff; --text:#273028; --sub:#687168; --line:#dfe5dd;
+    --pre:#3e6f93; --pre-soft:#eef5f9;
+    --mid:#b0761c; --mid-soft:#fbf1df;
+    --post:#2f7a4c; --post-soft:#e8f3ec;
+    --shadow:0 8px 24px rgba(35,58,41,.065);
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;
+    -webkit-text-size-adjust:100%; }
+  .page { max-width:620px; margin:0 auto;
+    padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
+  .header { position:relative; overflow:hidden; padding:22px 21px; border:1px solid var(--line); border-radius:24px; background:var(--card); box-shadow:var(--shadow); }
+  .header::after { content:""; position:absolute; right:-18px; top:-16px; width:150px; height:150px;
+    background:url("https://jtaro33-design.github.io/053-application-new/053-logo.webp") center / contain no-repeat; opacity:.065; pointer-events:none; }
+  .brand { color:var(--green); font-size:13px; font-weight:900; letter-spacing:.08em; }
+  .title { margin:5px 0 0; color:var(--green-deep); font-size:28px; line-height:1.25; font-weight:950; }
+  .who { margin:10px 0 0; font-size:17px; font-weight:850; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .tab { border:1px solid var(--line); background:var(--card); color:var(--green-deep); border-radius:999px; padding:9px 16px; font-size:15px; font-weight:850; font-family:inherit; }
+  .tab.on { background:var(--green); color:#fff; border-color:var(--green); }
+  .section { margin-top:22px; }
+  .section-title { margin:0 3px 10px; color:var(--green-deep); font-size:19px; font-weight:950; }
+  .card { border:1px solid var(--line); border-radius:21px; background:var(--card); box-shadow:var(--shadow); padding:18px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { border-radius:16px; background:#fafbf8; padding:14px 10px; text-align:center; }
+  .stat-label { color:var(--sub); font-size:13px; font-weight:850; }
+  .stat-num { margin-top:4px; color:var(--green-deep); font-size:28px; font-weight:950; line-height:1.15; }
+  .stat-unit { font-size:14px; color:var(--sub); font-weight:800; margin-left:2px; }
+  .stat-note { margin-top:4px; color:var(--sub); font-size:12px; font-weight:750; }
+  .stage { margin-top:12px; border-radius:16px; padding:14px 15px; }
+  .stage.pre { background:var(--pre-soft); } .stage.mid { background:var(--mid-soft); } .stage.post { background:var(--post-soft); }
+  .stage-badge { display:inline-block; padding:5px 12px; border-radius:999px; color:#fff; font-size:14px; font-weight:900; }
+  .pre .stage-badge { background:var(--pre); } .mid .stage-badge { background:var(--mid); } .post .stage-badge { background:var(--post); }
+  .stage-text { margin-top:8px; font-size:15px; line-height:1.7; font-weight:750; }
+  .chart { width:100%; height:auto; display:block; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; color:var(--sub); font-size:12.5px; font-weight:750; }
+  .legend span { display:inline-flex; align-items:center; gap:5px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--green); display:inline-block; }
+  .dot.hollow { background:#fff; border:2px solid var(--green); }
+  .help { margin-top:10px; color:var(--sub); font-size:13.5px; line-height:1.7; font-weight:700; }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th, td { padding:9px 4px; border-bottom:1px solid #edf0eb; text-align:left; }
+  th { color:var(--sub); font-size:12.5px; font-weight:850; }
+  td { font-weight:800; }
+  td.num { text-align:right; }
+  th.num { text-align:right; }
+  .place { color:var(--sub); font-size:12.5px; font-weight:750; }
+  .note { margin-top:22px; padding:14px 16px; border-radius:16px; background:var(--beige-soft); color:#6b5638; font-size:13px; line-height:1.75; font-weight:700; }
+  .msg { padding:28px 18px; text-align:center; color:var(--sub); font-size:15px; line-height:1.8; font-weight:750; }
+  .footnote { margin-top:22px; text-align:center; color:#919991; font-size:12px; font-weight:700; }
+</style>
+</head>
+<body>
+<main class="page">
+  <section class="header">
+    <div class="brand">053academy</div>
+    <h1 class="title">成長の記録</h1>
+    <p class="who" id="who"></p>
+    <div class="tabs" id="tabs"></div>
+  </section>
+  <div id="content"><div class="card msg" style="margin-top:22px">読み込んでいます…</div></div>
+  <div class="footnote">053academy</div>
+</main>
+
+<script>
+/* =========================================================
+   053 成長の記録（保護者・選手用 / 見るだけ）
+   入口: LINEのマイページ → index.html（LINE認証）→ このページ
+   データ: 053 成長記録ビューア（GAS）→ Notion（読み取り専用）
+   ========================================================= */
+const CONFIG = {
+  GAS_URL: 'https://script.google.com/macros/s/AKfycbxr5SPnRxpbf8nPhPhmIZnZndbhh_QiT2aNc1ck2IOWoA3RI3Tgdag624DwGMlASgzH5Q/exec'
+};
+
+const STATE = { players: [], index: 0 };
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ymd = iso => { const p = String(iso).split('-'); return p[0] + '年' + Number(p[1]) + '月'; };
+const ym = iso => { const p = String(iso).split('-'); return "'" + p[0].slice(2) + '.' + Number(p[1]); };
+const toTime = iso => { const p = String(iso).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12).getTime(); };
+const PLACE = { '053': '053で測定', '学校': '学校の測定', '自宅': '自宅で測定（参考値）' };
+const isHome = r => r.place === '自宅';
+
+function showMessage(text) {
+  document.getElementById('tabs').innerHTML = '';
+  document.getElementById('content').innerHTML = '<div class="card msg" style="margin-top:22px">' + text + '</div>';
+}
+
+async function load() {
+  let idToken = '';
+  try { idToken = sessionStorage.getItem('phys_idtoken') || ''; } catch (e) { }
+  if (!idToken) {
+    showMessage('LINEのマイページから開いてください。');
+    return;
+  }
+  try {
+    const res = await fetch(CONFIG.GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'growth', idToken: idToken })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      if (data.error === 'TOKEN_INVALID' || data.error === 'NO_TOKEN') {
+        try { sessionStorage.removeItem('phys_idtoken'); } catch (e) { }
+        showMessage('確認の有効期限が切れました。<br>LINEのマイページから、もう一度開いてください。');
+      } else {
+        showMessage('読み込めませんでした。<br>時間をおいて、もう一度お試しください。');
+      }
+      return;
+    }
+    STATE.players = data.players || [];
+    if (!STATE.players.length) {
+      showMessage('表示できる成長の記録がありません。<br>（クラブ生の記録を順に準備しています）');
+      return;
+    }
+    render();
+  } catch (e) {
+    showMessage('通信できませんでした。<br>電波の良いところで、もう一度お試しください。');
+  }
+}
+
+function render() {
+  const players = STATE.players;
+  const p = players[STATE.index];
+  document.getElementById('who').textContent = p.name + (p.grade ? '（' + p.grade + '）' : '');
+  document.getElementById('tabs').innerHTML = players.length > 1
+    ? players.map((x, i) => '<button class="tab' + (i === STATE.index ? ' on' : '') + '" data-i="' + i + '">' + esc(x.name) + '</button>').join('')
+    : '';
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { STATE.index = Number(b.dataset.i); render(); window.scrollTo(0, 0); });
+
+  const recs = p.records || [];
+  if (!recs.length) {
+    document.getElementById('content').innerHTML = '<div class="card msg" style="margin-top:22px">まだ記録がありません。</div>';
+    return;
+  }
+  const last = p.latest || recs[recs.length - 1];
+  let html = '';
+
+  /* --- いまの様子 --- */
+  html += '<section class="section"><h2 class="section-title">いまの様子</h2><div class="card">';
+  html += '<div class="stats">'
+    + '<div class="stat"><div class="stat-label">身長</div><div class="stat-num">' + last.height.toFixed(1) + '<span class="stat-unit">cm</span></div>'
+    + '<div class="stat-note">' + esc(ymd(last.date)) + (isHome(last) ? '・参考値' : '') + '</div></div>'
+    + '<div class="stat"><div class="stat-label">伸びのピーク（PHV）の年齢</div><div class="stat-num">'
+    + (last.phvAge != null ? '約' + last.phvAge.toFixed(1) + '<span class="stat-unit">歳</span>' : '—') + '</div>'
+    + '<div class="stat-note">目安</div></div>'
+    + '</div>';
+  if (p.stage && last.offset != null) html += stageBox(p.stage, last.offset);
+  html += '</div></section>';
+
+  /* --- 身長の推移 --- */
+  html += '<section class="section"><h2 class="section-title">身長の推移</h2><div class="card">'
+    + heightChart(recs)
+    + '<div class="legend"><span><i class="dot"></i>053・学校などの記録</span><span><i class="dot hollow"></i>自宅で測定（参考値）</span></div>'
+    + '</div></section>';
+
+  /* --- 成長期（PHV）までの年数 --- */
+  if (recs.some(r => r.offset != null)) {
+    html += '<section class="section"><h2 class="section-title">伸びのピーク（PHV）までの年数</h2><div class="card">'
+      + offsetChart(recs.filter(r => r.offset != null))
+      + '<p class="help">0の線が「身長がいちばん伸びる時期（ピーク）」の目安です。マイナスはピークの前、プラスはピークの後を表します。色のついた帯（−1〜+1年）が、よく伸びる時期の目安です。</p>'
+      + '</div></section>';
+  }
+
+  /* --- 記録の一覧 --- */
+  html += '<section class="section"><h2 class="section-title">記録の一覧</h2><div class="card"><table>'
+    + '<tr><th>測定</th><th class="num">身長</th><th class="num">ピークまで</th></tr>'
+    + recs.slice().reverse().map(r => '<tr><td>' + esc(ymd(r.date))
+      + (PLACE[r.place] ? '<div class="place">' + esc(PLACE[r.place]) + '</div>' : '')
+      + '</td><td class="num">' + r.height.toFixed(1) + ' cm</td><td class="num">' + (r.offset != null ? fmtOffset(r.offset) : '—') + '</td></tr>').join('')
+    + '</table></div></section>';
+
+  html += '<div class="note">「ピーク（PHV）」は、身長と年齢から計算した<b>目安</b>で、医学的な診断ではありません。'
+    + '自宅で測った値は誤差が大きいため、参考値として表示しています。気になることがあれば、コーチにご相談ください。</div>';
+
+  document.getElementById('content').innerHTML = html;
+}
+
+function fmtOffset(o) {
+  if (Math.abs(o) < 0.05) return 'ちょうど頃';
+  return (o < 0 ? 'あと約' : '過ぎて約') + Math.abs(o).toFixed(1) + '年';
+}
+
+function stageBox(stage, offset) {
+  const cls = stage === 'PHV前' ? 'pre' : stage === 'PHV期' ? 'mid' : 'post';
+  const label = stage === 'PHV前' ? 'ピークの前' : stage === 'PHV期' ? 'よく伸びる時期' : 'ピークの後';
+  let text;
+  if (stage === 'PHV前') {
+    text = '身長がいちばん伸びる時期（ピーク）まで、<b>あと約' + Math.abs(offset).toFixed(1) + '年</b>の目安です。';
+  } else if (stage === 'PHV期') {
+    text = (offset < 0
+      ? 'ピークまで<b>あと約' + Math.abs(offset).toFixed(1) + '年</b>の目安です。'
+      : 'ピークを<b>約' + offset.toFixed(1) + '年過ぎた</b>頃の目安です。')
+      + '身長がよく伸びる時期にあたります。';
+  } else {
+    text = 'ピークを<b>約' + offset.toFixed(1) + '年過ぎた</b>頃の目安です。伸び方はゆるやかになっていく時期です。';
+  }
+  return '<div class="stage ' + cls + '"><span class="stage-badge">' + label + '</span><div class="stage-text">' + text + '</div></div>';
+}
+
+/* ---------- グラフ（SVG） ---------- */
+const W = 340, H = 230, PL = 40, PR = 14, PT = 26, PB = 30;
+
+function scales(recs, yMin, yMax) {
+  const t0 = toTime(recs[0].date), t1 = toTime(recs[recs.length - 1].date);
+  const span = Math.max(t1 - t0, 1);
+  const pad = recs.length === 1 ? 1 : span * 0.04;
+  const x = t => PL + ((t - (t0 - pad)) / (span + pad * 2)) * (W - PL - PR);
+  const y = v => PT + (1 - (v - yMin) / (yMax - yMin)) * (H - PT - PB);
+  return { x, y };
+}
+
+function xTicks(recs, s) {
+  const out = [];
+  let lastX = -999;
+  recs.forEach(r => {
+    const xx = s.x(toTime(r.date));
+    if (xx - lastX < 34) return;
+    lastX = xx;
+    out.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 9) + '" font-size="10.5" fill="#687168" text-anchor="middle">' + ym(r.date) + '</text>');
+  });
+  return out.join('');
+}
+
+function yGrid(yMin, yMax, step, s, fmt) {
+  let g = '';
+  for (let v = Math.ceil(yMin / step) * step; v <= yMax + 1e-9; v += step) {
+    const yy = s.y(v).toFixed(1);
+    g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + yy + '" y2="' + yy + '" stroke="#edf0eb"/>'
+      + '<text x="' + (PL - 6) + '" y="' + (Number(yy) + 3.5) + '" font-size="10.5" fill="#687168" text-anchor="end">' + fmt(v) + '</text>';
+  }
+  return g;
+}
+
+function line(recs, key, s, color) {
+  const pts = recs.map(r => s.x(toTime(r.date)).toFixed(1) + ',' + s.y(r[key]).toFixed(1)).join(' ');
+  let g = recs.length > 1 ? '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' : '';
+  recs.forEach(r => {
+    const cx = s.x(toTime(r.date)).toFixed(1), cy = s.y(r[key]).toFixed(1);
+    g += isHome(r)
+      ? '<circle cx="' + cx + '" cy="' + cy + '" r="4.2" fill="#fff" stroke="' + color + '" stroke-width="2.2"/>'
+      : '<circle cx="' + cx + '" cy="' + cy + '" r="4.2" fill="' + color + '"/>';
+  });
+  return g;
+}
+
+function heightChart(recs) {
+  const hs = recs.map(r => r.height);
+  const step = 10;
+  const yMin = Math.floor((Math.min(...hs) - 3) / step) * step;
+  const yMax = Math.ceil((Math.max(...hs) + 3) / step) * step;
+  const s = scales(recs, yMin, yMax);
+  const last = recs[recs.length - 1];
+  const lx = s.x(toTime(last.date)), ly = s.y(last.height);
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="身長の推移">'
+    + yGrid(yMin, yMax, step, s, v => v)
+    + '<text x="' + (PL - 6) + '" y="11" font-size="10" fill="#687168" text-anchor="end">cm</text>'
+    + line(recs, 'height', s, '#2f4d36')
+    + '<text x="' + Math.min(lx, W - PR - 2).toFixed(1) + '" y="' + (ly - 10).toFixed(1) + '" font-size="12" font-weight="800" fill="#213a28" text-anchor="end">' + last.height.toFixed(1) + '</text>'
+    + xTicks(recs, s)
+    + '</svg>';
+}
+
+function offsetChart(recs) {
+  const os = recs.map(r => r.offset);
+  const yMin = Math.min(-3, Math.floor(Math.min(...os) - 0.5));
+  const yMax = Math.max(2, Math.ceil(Math.max(...os) + 0.5));
+  const s = scales(recs, yMin, yMax);
+  const band = '<rect x="' + PL + '" y="' + s.y(1).toFixed(1) + '" width="' + (W - PL - PR) + '" height="' + (s.y(-1) - s.y(1)).toFixed(1) + '" fill="#fbf1df"/>'
+    + '<text x="' + (PL + 5) + '" y="' + (s.y(1) + 13).toFixed(1) + '" font-size="10.5" fill="#b0761c" font-weight="800" text-anchor="start">よく伸びる時期</text>';
+  const zero = '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + s.y(0).toFixed(1) + '" y2="' + s.y(0).toFixed(1) + '" stroke="#b0761c" stroke-dasharray="4 4" stroke-width="1.4"/>';
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ピークまでの年数">'
+    + band
+    + yGrid(yMin, yMax, 1, s, v => (v > 0 ? '+' : '') + v)
+    + zero
+    + '<text x="' + (PL - 6) + '" y="11" font-size="10" fill="#687168" text-anchor="end">年</text>'
+    + line(recs, 'offset', s, '#2f4d36')
+    + xTicks(recs, s)
+    + '</svg>';
+}
+
+load();
+</script>
+</body>
+</html>
